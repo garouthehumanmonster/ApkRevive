@@ -1,6 +1,7 @@
 # ApkRevive
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://python.org)
+[![CI](https://github.com/garouthehumanmonster/apkrevive/actions/workflows/ci.yml/badge.svg)](https://github.com/garouthehumanmonster/apkrevive/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![Android Target](https://img.shields.io/badge/Android%20API-3%20to%2028-brightgreen.svg)](https://developer.android.com)
 [![Modern Host](https://img.shields.io/badge/Modern%20Host-API%2034--36%20(Android%2014--16)-orange.svg)](https://developer.android.com)
 [![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey.svg)](LICENSE)
@@ -42,17 +43,28 @@ Instead of merely reporting compatibility errors, ApkRevive directly patches bin
 
 ## Installation
 
-Requires Python 3.9+ and Android SDK build-tools (`apksigner`, `zipalign`, `aapt2`) in your `PATH` (or uses built-in fallbacks).
+Requires Python 3.10+ and Android SDK build-tools (`apksigner`, `zipalign`, `aapt2`) in your `PATH` (or uses built-in fallbacks).
+
+```bash
+pip install git+https://github.com/garouthehumanmonster/ApkRevive.git
+```
+
+### Developer Installation
 
 ```bash
 git clone https://github.com/garouthehumanmonster/ApkRevive.git
 cd ApkRevive
-pip install -e .
+pip install -e ".[dev]"
 ```
 
-To install development and testing dependencies:
+---
+
+## Quick Start
+
 ```bash
-pip install -e ".[dev]"
+apkrevive doctor
+apkrevive triage app.apk
+apkrevive patch app.apk
 ```
 
 ---

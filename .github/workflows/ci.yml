@@ -35,20 +35,20 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ruff mypy coverage "pytest>=8.0,<10" hypothesis rich
-          pip install -e ".[dev]"
+          python -m pip install ruff mypy coverage "pytest>=8.0,<10" hypothesis rich
+          python -m pip install -e ".[dev]"
 
       - name: Lint with ruff
-        run: ruff check .
+        run: python -m ruff check .
 
       - name: Type check with mypy
-        run: mypy apkrevive --ignore-missing-imports
+        run: python -m mypy apkrevive --ignore-missing-imports
 
       - name: Security Audit Dependencies with pip-audit
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: |
           python -m pip install --upgrade pip-audit "urllib3>=2.8.0"
-          pip-audit .
+          python -m pip_audit .
 
       - name: Cache F-Droid Corpus APKs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -67,9 +67,9 @@ jobs:
         env:
           APKREVIVE_REQUIRE_ARTIFACTS: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
         run: |
-          coverage run -m pytest tests/ -rs --tb=short --junitxml=junit-${{ matrix.os }}-${{ matrix.python-version }}.xml
-          coverage report
-          coverage xml
+          python -m coverage run -m pytest tests/ -rs --tb=short --junitxml=junit-${{ matrix.os }}-${{ matrix.python-version }}.xml
+          python -m coverage report
+          python -m coverage xml
 
       - name: Upload test results
         if: always()
@@ -340,7 +340,7 @@ jobs:
         with:
           subject-path: "dist/companion/*.apk"
 
-      - name: Upload Wheels for PyPI
+      - name: Upload Wheels for Release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-dist-packages
@@ -356,24 +356,3 @@ jobs:
             dist/sarif/*
           generate_release_notes: true
           prerelease: ${{ steps.tag_check.outputs.is_prerelease == 'true' }}
-
-  pypi-publish:
-    name: Publish PyPI Distribution
-    needs: [release]
-    if: startsWith(github.ref, 'refs/tags/v') && needs.release.outputs.is_prerelease != 'true'
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
-    steps:
-      - name: Download Built Wheels
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: python-dist-packages
-          path: pydist/
-
-      - name: Publish to PyPI (OIDC Trusted Publishing)
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.2)
-        with:
-          packages-dir: pydist/
-          skip-existing: true

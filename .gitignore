@@ -29,3 +29,8 @@ scratch/
 tests/corpus/apks/
 canaries/build/
 results/
+
+# Gradle & Android
+.gradle/
+**/build/
+local.properties

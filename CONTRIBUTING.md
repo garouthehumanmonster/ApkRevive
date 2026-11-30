@@ -7,7 +7,7 @@ Thank you for your interest in contributing to ApkRevive!
 ## Development Setup
 
 1. **Prerequisites:**
-   - Python 3.9+ (Python 3.9 and 3.13 are verified in CI)
+   - Python 3.10+ (Python 3.10 and 3.13 are verified in CI)
    - Android SDK Build-Tools (with `apksigner` and `zipalign`)
    - JDK 17+ (for canary compilation, bytecode shims, and Android Companion app build)
    - Git
@@ -25,7 +25,7 @@ Thank you for your interest in contributing to ApkRevive!
 
 Before submitting pull requests, run all verification targets:
 
-1. **Python Unit Tests (Python 3.9 & 3.13):**
+1. **Python Unit Tests (Python 3.10 & 3.13):**
    ```bash
    pytest -q
    ```

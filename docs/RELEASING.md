@@ -1,6 +1,6 @@
 # Release Process & Distribution Guide
 
-This document outlines the automated release pipeline, cryptographic signing architecture, build provenance verification, and PyPI Trusted Publishing configuration for ApkRevive.
+This document outlines the automated release pipeline, cryptographic signing architecture, build provenance verification, and GitHub Releases distribution for ApkRevive.
 
 ---
 
@@ -8,7 +8,7 @@ This document outlines the automated release pipeline, cryptographic signing arc
 
 Releases are triggered by pushing annotated git tags matching `v*` (e.g. `v0.5.0a1` or `v0.5.0`). The pipeline in `.github/workflows/ci.yml` executes:
 
-1. **Multi-Platform CI**: Unit tests, linting (`ruff`), type-checking (`mypy`), dependency vulnerability auditing (`pip-audit`), and Hypothesis fuzzing across Linux, macOS, and Windows on Python 3.9, 3.12, and 3.13.
+1. **Multi-Platform CI**: Unit tests, linting (`ruff`), type-checking (`mypy`), dependency vulnerability auditing (`pip-audit`), and Hypothesis fuzzing across Linux, macOS, and Windows on Python 3.10, 3.12, and 3.13.
 2. **Android Companion CI**: Gradle verification, linting, unit tests, and dual APK compilation (debug and release).
 3. **Multi-Tier Canary Matrix & SARIF Diagnostics**: Hermetic verification of all 8 canary vectors and generation of SARIF diagnostics.
 4. **16KB Page-Size Emulator Verification**: Real boot and execution verification on an Android 15 (API 35) 16KB system image (`scripts/ci_16kb.sh`).
@@ -16,39 +16,24 @@ Releases are triggered by pushing annotated git tags matching `v*` (e.g. `v0.5.0
 6. **Distribution & Release**:
    - Compiles Python source distribution (`sdist`) and wheels (`bdist_wheel`).
    - Downloads companion APK artifacts and SARIF reports.
-   - Publishes to PyPI via OIDC Trusted Publishing (for stable releases only).
-   - Generates GitHub Release with assets and attestations, marking pre-releases appropriately.
+   - Publishes distribution wheels, source archives, and companion APKs directly to GitHub Releases.
+   - Generates GitHub Release with assets and SLSA attestations.
 
 ---
 
-## 2. PyPI Trusted Publishing (OIDC) Setup
+## 2. Release Distribution
 
-ApkRevive uses PyPI's OpenID Connect (OIDC) Trusted Publishing to publish releases without long-lived API tokens or passwords.
+ApkRevive releases are distributed as GitHub Releases containing:
+- Built Python wheels (`.whl`) and source archives (`.tar.gz`)
+- Android Companion app APKs (`ApkRevive-Companion-*.apk`)
+- SARIF diagnostic reports
+- Cryptographic SLSA build provenance attestations
 
-### Pending Publisher Configuration
-Because `apkrevive` is not yet registered on PyPI, configure a **Pending Publisher** before the first stable release:
-
-1. Log in to [pypi.org](https://pypi.org/).
-2. Navigate to **Account settings** -> **Publishing** -> **Add a pending publisher**.
-3. Fill in the publisher details:
-   - **PyPI Project Name**: `apkrevive`
-   - **Owner**: `garouthehumanmonster` (GitHub organization or user account owning the repository)
-   - **Repository name**: `apkrevive`
-   - **Workflow name**: `ci.yml`
-   - **Environment name**: `pypi`
-4. Submit the pending publisher registration.
-5. On the GitHub repository (`garouthehumanmonster/apkrevive`):
-   - Navigate to **Settings** -> **Environments**.
-   - Create an environment named `pypi`.
-   - Configure deployment branch protection rules (e.g., restrict deployments to tags matching `v*`).
-
-### Pre-Release vs. Stable Tags
-- **PEP 440 Pre-Release Tags** (`^v[0-9]+\.[0-9]+\.[0-9]+(a|b|rc)[0-9]+$`, e.g. `v0.5.0a1`):
-  - GitHub Release is automatically flagged with `prerelease: true`.
-  - The PyPI publication step is explicitly **skipped** to prevent untracked alpha packages on PyPI.
-- **Stable Tags** (`v0.5.0`, `v1.0.0`):
-  - GitHub Release is marked as standard stable release.
-  - PyPI publication executes via the `pypi` environment using trusted OIDC tokens.
+Users can install directly via:
+```bash
+pip install git+https://github.com/garouthehumanmonster/ApkRevive.git
+```
+or by downloading and installing pre-built wheels from the GitHub Release page.
 
 ---
 
