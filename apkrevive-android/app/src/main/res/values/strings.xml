@@ -52,7 +52,7 @@
     <string name="triage_green_bypass_desc">Older app. Fully compatible with your device and ready to install using the helper app.</string>
     <string name="triage_green_direct_desc">This app is compatible with your device and ready to install.</string>
     <string name="triage_yellow_title">Compatibility Fixes Recommended</string>
-    <string name="triage_yellow_desc">ApkRevive will apply automatic fixes (such as screen sizing and networking) so this app runs smoothly on your phone.</string>
+    <string name="triage_yellow_desc">Compatibility fixes are applied by the desktop Python CLI (apkrevive patch). On-device patching arrives in v0.6.0; this v0.5.1 companion inspects APKs and installs via Shizuku.</string>
     <string name="triage_red_title">Not Compatible with this Phone</string>
     <string name="triage_red_page_size_desc">This app is incompatible with your device\'s memory system.</string>
     <string name="triage_red_arm32_desc">This older app was designed for 32-bit devices and cannot run on your 64-bit phone.</string>
@@ -76,6 +76,7 @@
 
     <!-- Screen & Display Options Toggles -->
     <string name="toggles_title">Screen &amp; Display Options</string>
+    <string name="toggles_v060_notice">Display options below are previewed for v0.6.0 on-device patching. Use the desktop CLI (apkrevive patch) today.</string>
     <string name="toggle_aspect_ratio_title">Full Screen Mode</string>
     <string name="toggle_aspect_ratio_desc">Eliminates black bars on modern widescreen displays.</string>
     <string name="toggle_lock_60hz_title">Smooth Speed Cap (60 FPS)</string>
@@ -87,7 +88,7 @@
     <string name="install_card_title">Install on Device</string>
     <string name="btn_authorize_to_install">Authorize Helper to Install</string>
     <string name="btn_cannot_install">Cannot Install on this Device</string>
-    <string name="btn_apply_fixes_install">Apply Fixes &amp; Install</string>
+    <string name="btn_apply_fixes_install">Install via Shizuku (Unpatched)</string>
     <string name="btn_install_app">Install App</string>
     <string name="status_installing">Installing App...</string>
     <string name="status_requires_permission">Requires helper app permission to install older apps on modern Android.</string>

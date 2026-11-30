@@ -122,6 +122,8 @@ class TestFuzzAxmlElf(unittest.TestCase):
             root.set_attr("package", f"com.example.{pkg}", ns="")
             child = AxmlNode(tag=tag_name)
             child.set_attr(attr_name, attr_val)
+            orig_attr = child.get_attr(attr_name)
+            self.assertIsNotNone(orig_attr)
             root.children.append(child)
 
             data = AxmlSurgeon.serialize(root)
@@ -131,7 +133,11 @@ class TestFuzzAxmlElf(unittest.TestCase):
             self.assertIsNotNone(found_child)
             attr = found_child.get_attr(attr_name)
             self.assertIsNotNone(attr)
-            self.assertEqual(attr.get_value(), attr_val)
+            self.assertEqual(attr.data_type, orig_attr.data_type)
+            if orig_attr.data_type != 0x03:
+                self.assertEqual(attr.data, orig_attr.data)
+            self.assertEqual(attr.get_value(), orig_attr.get_value())
+            self.assertEqual(AxmlSurgeon.serialize(parsed), data)
 
         _prop()
 

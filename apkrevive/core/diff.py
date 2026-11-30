@@ -9,6 +9,7 @@ Compares original and revived APK containers across:
 - Container: file size delta, added/removed/modified archive entries.
 """
 
+import logging
 import mmap
 import os
 import re
@@ -23,6 +24,8 @@ from apkrevive.core.dex_surgeon import DEX_CLASS_PATTERN
 from apkrevive.core.extractor import inspect_apk, _attr_to_int
 from apkrevive.core.signer import verify_signing_block_padding, verify_apk_certs
 from apkrevive.core.verify import parse_dex_class_descriptors
+
+logger = logging.getLogger(__name__)
 
 
 class BoolDict(dict):
@@ -89,7 +92,10 @@ def _extract_manifest_info(apk_path: str) -> Dict[str, Any]:
                                     or "ApkReviveInitProvider" in val
                                 ):
                                     has_shim_provider = True
-    except Exception:
+    except (zipfile.BadZipFile, struct.error, ValueError, KeyError, IndexError, OSError) as e:
+        logger.debug("Failed parsing manifest in %s: %s", apk_path, e)
+    except Exception as e:  # broad catch: untrusted binary input
+        logger.debug("Unexpected error reading manifest in %s: %s", apk_path, e)
         pass
 
     try:
@@ -101,7 +107,11 @@ def _extract_manifest_info(apk_path: str) -> Dict[str, Any]:
         if min_sdk == 1 and meta.min_sdk != 1:
             min_sdk = meta.min_sdk
         uses_apache_http = meta.uses_apache_http
-    except Exception:
+    except (zipfile.BadZipFile, struct.error, ValueError, KeyError, IndexError, OSError) as e:
+        logger.debug("inspect_apk failed for %s, falling back to manifest decl: %s", apk_path, e)
+        uses_apache_http = not has_apache_library_decl
+    except Exception as e:  # broad catch: untrusted binary input
+        logger.debug("Unexpected inspect_apk failure for %s: %s", apk_path, e)
         uses_apache_http = not has_apache_library_decl
 
     return {
@@ -182,7 +192,8 @@ def _extract_dex_info(apk_path: str) -> Tuple[int, List[str], Set[str]]:
                     dex_bytes = zf.read(name)
                     parsed_classes = parse_dex_class_descriptors(dex_bytes)
                     classes.update(parsed_classes)
-                except Exception:
+                except (struct.error, ValueError, IndexError, zipfile.BadZipFile, OSError) as e:
+                    logger.debug("parse_dex_class_descriptors failed for %s in %s: %s", name, apk_path, e)
                     # Fallback for synthetic / dummy DEX files in test harnesses
                     try:
                         dex_bytes = zf.read(name)
@@ -191,8 +202,13 @@ def _extract_dex_info(apk_path: str) -> Tuple[int, List[str], Set[str]]:
                             classes.add(f_cls.decode("utf-8", errors="replace"))
                         if b"ApkReviveInitProvider" in dex_bytes:
                             classes.add("Lcom/apkrevive/shim/ApkReviveInitProvider;")
-                    except Exception:
+                    except (zipfile.BadZipFile, KeyError, OSError) as fallback_err:
+                        logger.debug("DEX fallback extraction failed for %s in %s: %s", name, apk_path, fallback_err)
+                    except Exception as fallback_err:  # broad catch: untrusted binary input
+                        logger.debug("Unexpected fallback DEX error for %s in %s: %s", name, apk_path, fallback_err)
                         pass
+                except Exception as e:  # broad catch: untrusted binary input
+                    logger.debug("Unexpected DEX extraction error for %s in %s: %s", name, apk_path, e)
 
     def _dex_sort_key(n: str) -> int:
         if n == "classes.dex":

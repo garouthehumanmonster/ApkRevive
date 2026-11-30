@@ -4,10 +4,13 @@ Authoritative mapping of (targetSdk, deviceApi) behavior changes across Android 
 """
 
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional, List, Set, Dict, Any, Union
 from apkrevive.core.models import ApkMetadata, DeviceProfile
+
+logger = logging.getLogger(__name__)
 
 PUBLIC_SYSTEM_LIBRARIES: Set[str] = {
     "libc.so", "libm.so", "libdl.so", "liblog.so", "libz.so",
@@ -357,7 +360,8 @@ def is_page_size_compat_verified(
             try:
                 with open(json_file, "r", encoding="utf-8") as f:
                     data = json.load(f)
-            except Exception:
+            except (json.JSONDecodeError, OSError, UnicodeDecodeError) as e:
+                logger.debug("Skipping unreadable or invalid receipt JSON %s: %s", json_file, e)
                 continue
 
             entries = [data] if isinstance(data, dict) else (data if isinstance(data, list) else [])

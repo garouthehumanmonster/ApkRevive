@@ -3,15 +3,19 @@ extractor.py - Automated APK metadata extraction for ApkRevive modernizer pipeli
 Extracts package info, SDK levels, DEX library references, native ABIs, and ELF alignments.
 """
 
+import logging
 import os
 import re
 import struct
 import zipfile
+import zlib
 from typing import Optional, List, Set, Tuple
 
 from apkrevive.core.models import ApkMetadata
 from apkrevive.core.axml import AxmlSurgeon, AxmlAttribute
 from apkrevive.core.elf import inspect_apk_elf_details, inspect_apk_elf_textrel
+
+logger = logging.getLogger(__name__)
 
 PUBLIC_SYSTEM_LIBRARIES = {
     "libc.so", "libm.so", "libdl.so", "liblog.so", "libz.so",
@@ -322,7 +326,10 @@ def inspect_apk(apk_path: str) -> ApkMetadata:
                         if 0 < v < 0x00020000:
                             uses_gles1 = True
 
-            except Exception:
+            except (struct.error, ValueError, KeyError, IndexError) as e:
+                logger.debug("Failed parsing binary AndroidManifest.xml in %s: %s", apk_path, e)
+            except Exception as e:  # broad catch: untrusted binary input
+                logger.debug("Unexpected error parsing AndroidManifest.xml in %s: %s", apk_path, e)
                 pass
 
         # Scan namelist for network security config resource file (e.g. res/xml/network_security_config.xml)
@@ -374,7 +381,10 @@ def inspect_apk(apk_path: str) -> ApkMetadata:
                         if any(pat in dex_bytes for pat in patterns):
                             dead_sdks.add(sdk_name)
 
-                except Exception:
+                except (zipfile.BadZipFile, zlib.error, OSError) as e:
+                    logger.debug("Failed reading DEX entry %s in %s: %s", name, apk_path, e)
+                except Exception as e:  # broad catch: untrusted binary input
+                    logger.debug("Unexpected error scanning DEX entry %s in %s: %s", name, apk_path, e)
                     pass
 
         # 3. Scan lib/<abi>/ for native ABIs and track bundled .so files
@@ -396,7 +406,10 @@ def inspect_apk(apk_path: str) -> ApkMetadata:
                     for lib in get_elf_needed(so_bytes):
                         if lib not in bundled_sos and lib not in PUBLIC_SYSTEM_LIBRARIES:
                             needed_libs.add(lib)
-                except Exception:
+                except (zipfile.BadZipFile, zlib.error, OSError) as e:
+                    logger.debug("Failed reading DEX entry %s in %s: %s", name, apk_path, e)
+                except Exception as e:  # broad catch: untrusted binary input
+                    logger.debug("Unexpected error scanning DEX entry %s in %s: %s", name, apk_path, e)
                     pass
 
         # Native lib GLES 1.x check

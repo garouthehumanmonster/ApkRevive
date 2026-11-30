@@ -2,6 +2,7 @@
 align.py - 4KB and 16KB ZIP boundary aligner for uncompressed entries (.so, resources.arsc).
 """
 
+import logging
 import mmap
 import struct
 from typing import Dict, Any
@@ -9,6 +10,8 @@ from typing import Dict, Any
 import os
 import zipfile
 import zlib
+
+logger = logging.getLogger(__name__)
 
 
 def validate_zip_archive(path: str) -> None:
@@ -147,7 +150,12 @@ def align_apk(input_apk: str, output_apk: str, page_align_64bit: int = 16384) ->
                         raw_data = in_buf[data_start : data_start + comp_size]
                         try:
                             decompressed_data = zlib.decompress(raw_data, -15)
-                        except Exception:
+                        except zlib.error as e:
+                            logger.debug(
+                                "Raw deflate decompression failed for %s, falling back to standard zlib header: %s",
+                                filename,
+                                e,
+                            )
                             decompressed_data = zlib.decompress(raw_data)
                         method = 0
                         comp_size = len(decompressed_data)

@@ -292,7 +292,8 @@ fun ApkCapabilitiesCard(
     metadata: ApkMetadata,
     lock60Hz: Boolean,
     expandAspectRatio: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showAppliedPatchChips: Boolean = false
 ) {
     ElevatedCard(
         modifier = modifier.fillMaxWidth(),
@@ -357,7 +358,7 @@ fun ApkCapabilitiesCard(
                 }
 
                 // Display Lock Chip
-                if (lock60Hz) {
+                if (showAppliedPatchChips && lock60Hz) {
                     CapabilityBadge(
                         label = "60Hz-locked",
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -1612,25 +1613,52 @@ fun ModernizerTogglesCard(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.toggles_v060_notice),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             ToggleItem(
                 title = stringResource(R.string.toggle_aspect_ratio_title),
                 description = stringResource(R.string.toggle_aspect_ratio_desc),
                 checked = expandAspectRatio,
-                onCheckedChange = onExpandAspectRatioChange
+                onCheckedChange = onExpandAspectRatioChange,
+                enabled = false
             )
 
             ToggleItem(
                 title = stringResource(R.string.toggle_lock_60hz_title),
                 description = stringResource(R.string.toggle_lock_60hz_desc),
                 checked = lock60Hz,
-                onCheckedChange = onLock60HzChange
+                onCheckedChange = onLock60HzChange,
+                enabled = false
             )
 
             ToggleItem(
                 title = stringResource(R.string.toggle_cutout_title),
                 description = stringResource(R.string.toggle_cutout_desc),
                 checked = expandCutout,
-                onCheckedChange = onExpandCutoutChange
+                onCheckedChange = onExpandCutoutChange,
+                enabled = false
             )
         }
     }
@@ -1641,8 +1669,11 @@ fun ToggleItem(
     title: String,
     description: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true
 ) {
+    val contentAlpha = if (enabled) 1f else 0.6f
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1650,6 +1681,7 @@ fun ToggleItem(
             .clip(RoundedCornerShape(8.dp))
             .toggleable(
                 value = checked,
+                enabled = enabled,
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
@@ -1662,18 +1694,19 @@ fun ToggleItem(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
             )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
             )
         }
         Spacer(modifier = Modifier.width(16.dp))
         Switch(
             checked = checked,
-            onCheckedChange = null
+            onCheckedChange = null,
+            enabled = enabled
         )
     }
 }

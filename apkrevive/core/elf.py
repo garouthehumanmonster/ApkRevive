@@ -2,9 +2,11 @@
 elf.py - 64-bit ELF parser extracting PT_LOAD segment alignment (p_align).
 """
 
+import logging
 import os
 import struct
 import zipfile
+import zlib
 from typing import Optional, List, Tuple
 
 from apkrevive.core.elf_surgeon import rewrite_elf_16kb, rewrite_apk_elfs_16kb
@@ -18,6 +20,8 @@ PT_DYNAMIC = 2
 DT_TEXTREL = 22
 DT_FLAGS = 30
 DF_TEXTREL = 0x4
+
+logger = logging.getLogger(__name__)
 
 
 def parse_elf_load_align(data: bytes) -> Optional[int]:
@@ -107,7 +111,11 @@ def inspect_apk_elf_details(apk_path: str) -> Tuple[Optional[int], bool, Optiona
                         all_aligns.append(rep.min_align)
                         if rep.status != elf16k.Elf16kStatus.UNSAFE:
                             valid_aligns.append(rep.min_align)
-    except Exception:
+    except (zipfile.BadZipFile, struct.error, OSError, ValueError) as e:
+        logger.debug("Error inspecting 64-bit ELF details in %s: %s", apk_path, e)
+        return None, False, None
+    except Exception as e:  # broad catch: untrusted binary input
+        logger.warning("Unexpected error inspecting 64-bit ELF details in %s: %s", apk_path, e)
         return None, False, None
 
     if not statuses:
@@ -257,9 +265,15 @@ def inspect_apk_elf_textrel(apk_path: str) -> List[str]:
                             lib_name = os.path.basename(name)
                             if lib_name not in textrel_libs:
                                 textrel_libs.append(lib_name)
-                    except Exception:
+                    except (struct.error, zipfile.BadZipFile, zlib.error, OSError) as e:
+                        logger.debug("Failed checking textrel for %s in %s: %s", name, apk_path, e)
+                    except Exception as e:  # broad catch: untrusted binary input
+                        logger.debug("Unexpected error checking textrel for %s in %s: %s", name, apk_path, e)
                         pass
-    except Exception:
+    except (zipfile.BadZipFile, OSError) as e:
+        logger.debug("Failed reading APK %s for textrel scan: %s", apk_path, e)
+    except Exception as e:  # broad catch: untrusted binary input
+        logger.warning("Unexpected error reading APK %s for textrel scan: %s", apk_path, e)
         pass
 
     return sorted(textrel_libs)

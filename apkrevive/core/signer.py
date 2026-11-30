@@ -3,6 +3,7 @@ signer.py - PKCS12 keystore manager and apksigner bridge.
 """
 
 import getpass
+import logging
 import os
 import secrets
 import shutil
@@ -13,6 +14,8 @@ import warnings
 from pathlib import Path
 from typing import Optional, Dict, Any, Tuple
 from apkrevive.core.toolchain import find_sdk_tool, find_jdk_tool
+
+logger = logging.getLogger(__name__)
 
 
 def get_apksigner_cmd() -> str:
@@ -47,7 +50,8 @@ def get_default_user_keystore() -> Tuple[Path, str, str]:
             pass
         try:
             os.chmod(pwd_path, 0o600)
-        except Exception as e:
+        except OSError as e:
+            logger.warning("Failed to set 0o600 permissions on password file %s: %s", pwd_path, e)
             warnings.warn(f"Failed to set 0o600 permissions on password file {pwd_path}: {e}")
 
     return ks_path, password, alias
@@ -134,7 +138,12 @@ def sign_apk(
         ks, ks_pwd, alias = ensure_keystore(keystore_path, keystore_pass, key_alias)
     except RuntimeError:
         raise
-    except Exception as e:
+    except (OSError, ValueError) as e:
+        logger.warning("Keystore configuration error: %s", e)
+        sys.stderr.write(f"Keystore error: {e}\n")
+        return False
+    except Exception as e:  # broad catch: unexpected environment failure
+        logger.warning("Unexpected keystore error: %s", e)
         sys.stderr.write(f"Keystore error: {e}\n")
         return False
 
@@ -151,7 +160,8 @@ def sign_apk(
         help_res = subprocess.run([apksigner, "sign", "--help"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         if "--alignment-preserved" in (help_res.stdout or ""):
             cmd.extend(["--alignment-preserved", "true"])
-    except Exception:
+    except (subprocess.SubprocessError, OSError) as e:
+        logger.debug("apksigner --alignment-preserved probe failed: %s", e)
         pass
 
     cmd.append(str(apk_path))
@@ -167,7 +177,12 @@ def sign_apk(
             "APK signing requires JDK (keytool) and Android SDK build-tools (apksigner). "
             "Run 'apkrevive doctor' to diagnose your environment or use '--no-sign' to skip signing."
         ) from e
+    except (subprocess.SubprocessError, OSError) as e:
+        logger.warning("apksigner execution failed: %s", e)
+        sys.stderr.write(f"apksigner execution error: {e}\n")
+        return False
     except Exception as e:
+        logger.warning("Unexpected apksigner execution error: %s", e)
         sys.stderr.write(f"apksigner execution error: {e}\n")
         return False
 
@@ -182,6 +197,9 @@ def verify_apk(apk_path: str, verbose: bool = False) -> Dict[str, Any]:
     try:
         res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         return {"verified": res.returncode == 0, "output": res.stdout + res.stderr}
+    except (subprocess.SubprocessError, OSError) as e:
+        logger.debug("apksigner verify execution failed: %s", e)
+        return {"verified": False, "output": str(e)}
     except Exception as e:
         return {"verified": False, "output": str(e)}
 
@@ -202,6 +220,9 @@ def verify_apk_certs(apk_path: str) -> Tuple[bool, str]:
                 text=True,
             )
             return (res.returncode == 0, res.stdout + res.stderr)
+        except (subprocess.SubprocessError, OSError) as e:
+            logger.debug("apksigner verify --print-certs failed: %s", e)
+            return (False, f"apksigner execution error: {e}")
         except Exception as e:
             return (False, f"apksigner execution error: {e}")
 
