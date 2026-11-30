@@ -5,7 +5,12 @@ All notable changes to ApkRevive will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.1] - 2026-10-23
+## [0.5.1] - 2026-10-25
+
+### Added
+- **Containerization & Build Automation**: Added standard `Dockerfile` (Python 3.12, JDK 17 headless) and developer `Makefile` with targets for install, test, lint, typecheck, audit, and clean.
+- **Diagnostic Logging Framework**: Added `logging.getLogger(__name__)` across all core modules and structured debug/warning telemetry for non-fatal container parsing.
+- **Documentation & Quick Start**: Added CI status badge, GitHub Releases install instructions, and a 3-command Quick Start guide to `README.md`.
 
 ### Fixed
 - **16KB Compatibility AXML Type Safety (F-17)**:
@@ -14,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Corrected `android:maxAspectRatio` serialization to emit IEEE float binary payload (`TYPE_FLOAT`, `0x04`), preventing Android `TypedArray.getFloat()` fallback to `0.0f`.
 - **Contiguous Multidex Sequencing (F-20)**:
   - Refactored `get_next_multidex_name` to allocate the lowest missing sequential index (filling holes such as `classes2.dex`), ensuring compatibility with ART's sequential `DexPathList` loader.
+- **Cross-Platform CI Invocations**: Hardened GitHub Actions runner commands with explicit `python -m <tool>` executions across matrix nodes.
+- **Narrow Exception Typing**: Replaced broad exception catches with typed exceptions across `align`, `behavior_changes`, `diff`, `elf`, `extractor`, and `signer`.
 
 ### Removed
 - **Dead Code Pruning (F-18 / Ponytail Audit)**:

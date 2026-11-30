@@ -4,7 +4,7 @@ This document outlines the prioritized engineering roadmap for ApkRevive across 
 
 ---
 
-## Current Release: v0.5.0 (Release)
+## Current Release: v0.5.1 (Release)
 - [x] Initial release & unified repository packaging (v0.5.0).
 - [x] Structured receipt schema (`scripts/make_receipt.py`) and dynamic verification engine.
 - [x] Directory-wide legacy compatibility survey harness (`scripts/survey.py`) and aggregate triage statistics.
