@@ -158,7 +158,7 @@ class TriageEvaluatorTest {
             expectedReason = TriageSignal.INCOMPATIBLE_PAGE_SIZE
         ),
 
-        // Vector 08: 4KB ELF on 16KB kernel Android 16 (API 36) -> Page size compat transform
+        // Vector 08: 4KB ELF on 16KB kernel Android 16 (API 36) -> Green advisory
         TriageVector(
             id = "vector_08_elf_4kb_on_16kb_android16",
             apk = ApkMetadata(
@@ -173,9 +173,9 @@ class TriageEvaluatorTest {
                 supportedAbis = listOf("arm64-v8a"),
                 pageSizeBytes = 16384L
             ),
-            expectedVerdict = Verdict.YELLOW,
-            expectedReason = TriageSignal.MODIFICATION_REQUIRED,
-            expectedRequiredTransforms = listOf("PAGE_SIZE_COMPAT")
+            expectedVerdict = Verdict.GREEN,
+            expectedReason = TriageSignal.RUNNABLE_UNMODIFIED,
+            expectedInstallMethod = "DIRECT_INSTALL"
         ),
 
         // Vector 09: Private lib greylisted targetSdk 22 -> Runnable unmodified
@@ -453,9 +453,94 @@ class TriageEvaluatorTest {
             pageSizeBytes = 16384L
         )
         val result = TriageEvaluator.evaluateTriage(apk, device)
+        assertEquals(Verdict.RED, result.verdict)
+        assertEquals(TriageSignal.INCOMPATIBLE_PAGE_SIZE, result.reason)
+        assertTrue(result.details.contains("colliding 16KB pages"))
+        assertTrue(result.requiredTransforms.isEmpty())
+    }
+
+    @Test
+    fun testForcePageSizeCompatApi36() {
+        val apk = ApkMetadata(
+            targetSdk = 28,
+            abis = listOf("arm64-v8a"),
+            elfLoadAlign64bit = 4096L,
+            elf16kbStatus = "COMPAT_ONLY",
+            forcePageSizeCompat = true,
+            sizeBytes = 25_000_000L
+        )
+        val device = DeviceProfile(
+            osApiLevel = 36,
+            supportedAbis = listOf("arm64-v8a"),
+            pageSizeBytes = 16384L
+        )
+        val result = TriageEvaluator.evaluateTriage(apk, device)
         assertEquals(Verdict.YELLOW, result.verdict)
         assertEquals(TriageSignal.MODIFICATION_REQUIRED, result.reason)
         assertEquals(listOf("PAGE_SIZE_COMPAT"), result.requiredTransforms)
+    }
+
+    @Test
+    fun testIncompatibleTextrelOnApi23Plus() {
+        val apk = ApkMetadata(
+            packageName = "com.example.textrel",
+            targetSdk = 22,
+            abis = listOf("armeabi-v7a"),
+            hasTextrel = true,
+            textrelLibs = listOf("liblegacy_textrel.so"),
+            sizeBytes = 10_000_000L
+        )
+        val device = DeviceProfile(
+            osApiLevel = 35,
+            supportedAbis = listOf("armeabi-v7a", "arm64-v8a"),
+            pageSizeBytes = 4096L
+        )
+        val result = TriageEvaluator.evaluateTriage(apk, device)
+        assertEquals(Verdict.RED, result.verdict)
+        assertEquals(TriageSignal.INCOMPATIBLE_TEXTREL, result.reason)
+        assertTrue(result.warnings.any { it.startsWith("WARN_TEXTREL:") })
+    }
+
+    @Test
+    fun testPublicLibStdCppAllowed() {
+        val apk = ApkMetadata(
+            targetSdk = 28,
+            abis = listOf("arm64-v8a"),
+            elfLoadAlign64bit = 16384L,
+            elf16kbStatus = "ALIGNED",
+            privateLibs = listOf("libstdc++.so", "libc.so"),
+            sizeBytes = 10_000_000L
+        )
+        val device = DeviceProfile(
+            osApiLevel = 35,
+            supportedAbis = listOf("arm64-v8a"),
+            pageSizeBytes = 16384L
+        )
+        val result = TriageEvaluator.evaluateTriage(apk, device)
+        assertEquals(Verdict.GREEN, result.verdict)
+        assertEquals(TriageSignal.RUNNABLE_UNMODIFIED, result.reason)
+    }
+
+    @Test
+    fun testBumpTargetSdk24RejectsGreylistedLibcrypto() {
+        val apk = ApkMetadata(
+            targetSdk = 22,
+            abis = listOf("arm64-v8a"),
+            elfLoadAlign64bit = 16384L,
+            privateLibs = listOf("libcrypto.so"),
+            sizeBytes = 10_000_000L
+        )
+        val device = DeviceProfile(
+            osApiLevel = 35,
+            supportedAbis = listOf("arm64-v8a"),
+            pageSizeBytes = 16384L
+        )
+        val unbumped = TriageEvaluator.evaluateTriage(apk, device)
+        assertEquals(Verdict.GREEN, unbumped.verdict)
+
+        val bumped = TriageEvaluator.evaluateTriage(apk, device, bumpTargetSdk = 24)
+        assertEquals(Verdict.RED, bumped.verdict)
+        assertEquals(TriageSignal.UNRESOLVABLE_SYSTEM_LIBRARY, bumped.reason)
     }
 
     @Test

@@ -48,6 +48,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":patcher-core"))
+
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
     implementation(composeBom)
     androidTestImplementation(composeBom)

@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ApkRevive"
 include(":app")
+include(":patcher-core")

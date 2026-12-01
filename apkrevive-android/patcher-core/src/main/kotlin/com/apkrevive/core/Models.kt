@@ -10,6 +10,7 @@ enum class Verdict {
 enum class TriageSignal {
     RUNNABLE_UNMODIFIED,
     INCOMPATIBLE_DEVICE_ABI,
+    INCOMPATIBLE_TEXTREL,
     UNRESOLVABLE_SYSTEM_LIBRARY,
     INCOMPATIBLE_PAGE_SIZE,
     EXCEEDS_2GB_LIMIT_FOR_REPACKING,
@@ -55,7 +56,17 @@ data class ApkMetadata(
     val hasSelfSigCheck: Boolean = false,
     val hasDrm: Boolean = false,
     val sizeBytes: Long = 0L,
-    val staticRemovedApis: List<String> = emptyList()
+    val staticRemovedApis: List<String> = emptyList(),
+    val hasTextrel: Boolean = false,
+    val textrelLibs: List<String> = emptyList(),
+    val forcePageSizeCompat: Boolean = false,
+    val elf16kbStatus: String? = null,
+    val hasRequestLegacyExternalStorage: Boolean = false,
+    val accessesScopedStoragePaths: Boolean = false,
+    val hasObb: Boolean = false,
+    val usesGles1: Boolean = false,
+    val deadSdks: List<String> = emptyList(),
+    val hiddenApiReflections: List<String> = emptyList()
 )
 
 data class TriageResult(
@@ -64,7 +75,10 @@ data class TriageResult(
     val details: String = "",
     val warnings: List<String> = emptyList(),
     val requiredTransforms: List<String> = emptyList(),
-    val installMethod: String? = null
+    val installMethod: String? = null,
+    val transformRisks: Map<String, String> = emptyMap(),
+    val pageSizeCompatVerified: Boolean = true,
+    val verdictDisplay: String? = null
 ) {
     val verdictName: String get() = verdict.name
     val reasonName: String get() = reason.name

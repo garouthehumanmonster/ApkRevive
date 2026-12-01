@@ -1532,6 +1532,7 @@ fun formatTriageReason(signal: com.apkrevive.core.TriageSignal): String {
         com.apkrevive.core.TriageSignal.MODIFICATION_REQUIRED -> "Compatibility Fixes Required"
         com.apkrevive.core.TriageSignal.INCOMPATIBLE_PAGE_SIZE -> "Incompatible 16KB System Memory"
         com.apkrevive.core.TriageSignal.INCOMPATIBLE_DEVICE_ABI -> "Incompatible 32-bit Architecture"
+        com.apkrevive.core.TriageSignal.INCOMPATIBLE_TEXTREL -> "Incompatible Text Relocations (DT_TEXTREL)"
         com.apkrevive.core.TriageSignal.UNRESOLVABLE_SYSTEM_LIBRARY -> "Unsupported Private System Library"
         com.apkrevive.core.TriageSignal.SIGNATURE_VERIFICATION_DETECTED -> "Self-Signature Verification Detected"
         com.apkrevive.core.TriageSignal.EXCEEDS_2GB_LIMIT_FOR_REPACKING -> "Package Exceeds 2GB Limit"
