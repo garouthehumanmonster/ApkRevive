@@ -63,6 +63,9 @@ jobs:
         continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
         run: python canaries/build_canaries.py
 
+      - name: Verify deterministic parity vectors
+        run: python scripts/generate_vectors.py --verify
+
       - name: Test suite with coverage and Hypothesis fuzzing
         env:
           APKREVIVE_REQUIRE_ARTIFACTS: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
@@ -107,6 +110,11 @@ jobs:
             echo "::warning::ANDROID_KEYSTORE_B64 secret is not configured. Release APK will be signed with debug keystore."
           fi
 
+      - name: Verify shim.dex and Vector Parity Check
+        run: |
+          python3 -m apkrevive.shim.build_shim --verify
+          python3 scripts/generate_vectors.py --verify
+
       - name: Build, Lint & Test Android Companion
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -115,7 +123,7 @@ jobs:
         run: |
           chmod +x apkrevive-android/gradlew
           cd apkrevive-android
-          ./gradlew test lintDebug assembleDebug assembleRelease --no-daemon
+          ./gradlew :patcher-core:test test lintDebug assembleDebug assembleRelease --no-daemon
 
       - name: Stage Companion APKs
         run: |
