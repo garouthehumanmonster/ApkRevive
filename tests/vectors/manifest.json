@@ -1,0 +1,97 @@
+{
+  "files": {
+    "apk/duplicate_entry.apk": {
+      "sha256": "c0bf624e4efd99bb1d57a2438e5cc2018a28289addf234d18b8337fe32d4bcd5",
+      "size": 509
+    },
+    "apk/expected_apk.json": {
+      "sha256": "c54a8d7f76b6a6531eb8e04bba1b6530669492e6ae30192640075ac3a9427dea",
+      "size": 2414
+    },
+    "apk/minimal_4k_revived_aligned.apk": {
+      "sha256": "ffa6aba1370d5d7ed5095800c48bf2ae2317b0a2117fc4f169ec420de18bc70c",
+      "size": 45388
+    },
+    "apk/minimal_4k_unaligned.apk": {
+      "sha256": "f4861d36fc610004b6c9c72ee4fa3601c66fb2a3a0b393b7a2b57d58e31df33b",
+      "size": 8841
+    },
+    "apk/zip_slip.apk": {
+      "sha256": "7ea76238f360ba06afb92e0a36403f61774de68d65651cec9181731a88be0005",
+      "size": 136
+    },
+    "axml/expected_axml.json": {
+      "sha256": "9c1c55fc0c9ae9d83d993ff5d8ef844d8b85a48bc4c839e12e0558118d967c0c",
+      "size": 2400
+    },
+    "axml/legacy_apache_nonresize.bin": {
+      "sha256": "2dad486f03d9c475955d4a85dcf81ec116022c98786f81b865f439e3bf83491f",
+      "size": 2068
+    },
+    "axml/legacy_apache_nonresize_patched.bin": {
+      "sha256": "ff21b26c768db8fe58ec23e5366228ea1cb893e0a7707b4193bedc5c69e780f2",
+      "size": 2920
+    },
+    "axml/legacy_target22_basic.bin": {
+      "sha256": "6aba3fefd070cd731dde30433a6479774a5b527f511f7f1ee40d3e143eed8b2b",
+      "size": 1816
+    },
+    "axml/legacy_target22_bumped24_patched.bin": {
+      "sha256": "d8ebfadb5f74b3d81e9c6f1b4b2ae8dd087672891899b70e6d3eaddd83b32560",
+      "size": 2088
+    },
+    "axml/malformed_utf16.bin": {
+      "sha256": "eafce81f7cc018e27f13c5283885f6acdf158a53cdaf3dfbf61404cce10d593b",
+      "size": 148
+    },
+    "dex/dummy_classes.dex": {
+      "sha256": "1068777e863e0fdf91cb9acebed2eae7e76cdfa81826fb953d266d0ca6e4f994",
+      "size": 145
+    },
+    "dex/dummy_classes3.dex": {
+      "sha256": "bdaa00c244b7efd87bf3a4c375a39dd681e109ae872a8c8fa01c8fb662e3b431",
+      "size": 146
+    },
+    "dex/expected_dex.json": {
+      "sha256": "d53f612694e827b6a5f1848dd10c0d99b760aac4995bf4e5a0dbb1c241e80a1f",
+      "size": 658
+    },
+    "elf/arm32_exempt.so": {
+      "sha256": "54b8d7de48fed24efa30e80a475f048f62ae62dbd18d4e8bba45990ba6256c70",
+      "size": 3072
+    },
+    "elf/arm32_textrel.so": {
+      "sha256": "4295bd784c245b39e3896d78de830f453e8f52a7a9a9d17850eff104a6d6b3a5",
+      "size": 1024
+    },
+    "elf/arm64_aligned_16k.so": {
+      "sha256": "dcf910e455f15d6f3a998d42f615be6a139e1b11273c03ff9d95642c08694e1a",
+      "size": 20480
+    },
+    "elf/arm64_colliding_unsafe.so": {
+      "sha256": "4db78007bcd0d8d5cec3ce5c2b24507f8d1e9cca51504739d0ac267b7e288eb9",
+      "size": 10240
+    },
+    "elf/arm64_compat_4k.so": {
+      "sha256": "e502c66a250d2bb73c75423f61a46eceaee3b19a9193c5095ae97b96131e9826",
+      "size": 5120
+    },
+    "elf/arm64_compat_4k_rewritten.so": {
+      "sha256": "e502c66a250d2bb73c75423f61a46eceaee3b19a9193c5095ae97b96131e9826",
+      "size": 5120
+    },
+    "elf/arm64_private_needed.so": {
+      "sha256": "49e35e2772562b07360fade0421545b4d812e067d89b5747d1d96847874b1706",
+      "size": 800
+    },
+    "elf/expected_elf.json": {
+      "sha256": "d06c986d6c1c1f41168b04550bf27d1663777e256301e34b49d18bf9398e97f9",
+      "size": 4033
+    },
+    "triage/triage_vectors.json": {
+      "sha256": "678a420510febc14f9697848b548b139e6c92faad227fd02e926f2b3321d2785",
+      "size": 16581
+    }
+  },
+  "schema_version": "1.0.0"
+}

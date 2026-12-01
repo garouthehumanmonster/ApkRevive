@@ -1,0 +1,683 @@
+{
+  "schema_version": "2.1.0",
+  "vectors": [
+    {
+      "apk": {
+        "abis": [],
+        "size_bytes": 5000000,
+        "target_sdk": 28
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "DIRECT_INSTALL",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": [
+          "WARN_CLEARTEXT"
+        ]
+      },
+      "id": "vector_01_pure_java_targetsdk28"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "size_bytes": 5000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "BYPASS_LOW_TARGET_SDK_BLOCK",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": []
+      },
+      "id": "vector_02_pure_java_targetsdk22"
+    },
+    {
+      "apk": {
+        "abis": [
+          "armeabi-v7a"
+        ],
+        "size_bytes": 15000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "INCOMPATIBLE_DEVICE_ABI",
+        "required_transforms": [],
+        "verdict": "RED",
+        "warning_prefixes": [
+          "WARN_32BIT_ONLY_ON_64BIT"
+        ]
+      },
+      "id": "vector_03_arm32_on_64bit_only"
+    },
+    {
+      "apk": {
+        "abis": [
+          "armeabi-v7a"
+        ],
+        "size_bytes": 15000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 1,
+        "os_api_level": 33,
+        "page_size_bytes": 4096,
+        "supported_abis": [
+          "arm64-v8a",
+          "armeabi-v7a"
+        ]
+      },
+      "expected": {
+        "install_method": "DIRECT_INSTALL",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": []
+      },
+      "id": "vector_04_arm32_on_32bit_capable"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "size_bytes": 8000000,
+        "target_sdk": 22,
+        "uses_apache_http": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "BYPASS_LOW_TARGET_SDK_BLOCK",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": []
+      },
+      "id": "vector_05_apache_http_targetsdk22_control"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "size_bytes": 8000000,
+        "target_sdk": 28,
+        "uses_apache_http": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "MODIFICATION_REQUIRED",
+        "required_transforms": [
+          "INJECT_USES_LIBRARY_APACHE_HTTP"
+        ],
+        "verdict": "YELLOW",
+        "warning_prefixes": [
+          "WARN_CLEARTEXT"
+        ]
+      },
+      "id": "vector_06_apache_http_targetsdk28_failing"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_load_align_64bit": 4096,
+        "size_bytes": 25000000,
+        "target_sdk": 28
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "INCOMPATIBLE_PAGE_SIZE",
+        "required_transforms": [],
+        "verdict": "RED",
+        "warning_prefixes": [
+          "WARN_CLEARTEXT"
+        ]
+      },
+      "id": "vector_07_elf_4kb_on_16kb_android15"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_load_align_64bit": 4096,
+        "size_bytes": 25000000,
+        "target_sdk": 28
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 36,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "DIRECT_INSTALL",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": [
+          "WARN_CLEARTEXT",
+          "WARN_PAGE_SIZE_COMPAT_ADVISORY"
+        ]
+      },
+      "id": "vector_08_elf_4kb_on_16kb_android16"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_load_align_64bit": 16384,
+        "private_libs": [
+          "libcrypto.so"
+        ],
+        "size_bytes": 10000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "BYPASS_LOW_TARGET_SDK_BLOCK",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": []
+      },
+      "id": "vector_09_private_lib_greylisted_targetsdk22"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_load_align_64bit": 16384,
+        "private_libs": [
+          "libcrypto.so"
+        ],
+        "size_bytes": 10000000,
+        "target_sdk": 26
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "UNRESOLVABLE_SYSTEM_LIBRARY",
+        "required_transforms": [],
+        "verdict": "RED",
+        "warning_prefixes": []
+      },
+      "id": "vector_10_private_lib_greylisted_targetsdk26"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_load_align_64bit": 16384,
+        "private_libs": [
+          "libgui.so"
+        ],
+        "size_bytes": 10000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "UNRESOLVABLE_SYSTEM_LIBRARY",
+        "required_transforms": [],
+        "verdict": "RED",
+        "warning_prefixes": []
+      },
+      "id": "vector_11_private_lib_non_greylisted"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "has_drm": true,
+        "size_bytes": 12000000,
+        "target_sdk": 28
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "DIRECT_INSTALL",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": [
+          "DRM_DETECTED",
+          "WARN_CLEARTEXT"
+        ]
+      },
+      "id": "vector_12_drm_detected_warning"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "size_bytes": 2684354560,
+        "target_sdk": 28
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "DIRECT_INSTALL",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": [
+          "WARN_CLEARTEXT"
+        ]
+      },
+      "id": "vector_13_exceeds_2gb_unmodified"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "size_bytes": 2684354560,
+        "target_sdk": 28,
+        "uses_apache_http": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "EXCEEDS_2GB_LIMIT_FOR_REPACKING",
+        "required_transforms": [
+          "INJECT_USES_LIBRARY_APACHE_HTTP"
+        ],
+        "verdict": "RED",
+        "warning_prefixes": [
+          "WARN_CLEARTEXT"
+        ]
+      },
+      "id": "vector_14_exceeds_2gb_modified"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "has_self_sig_check": true,
+        "size_bytes": 15000000,
+        "target_sdk": 28,
+        "uses_apache_http": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "SIGNATURE_VERIFICATION_DETECTED",
+        "required_transforms": [
+          "INJECT_USES_LIBRARY_APACHE_HTTP"
+        ],
+        "verdict": "NEEDS_USER_INPUT",
+        "warning_prefixes": [
+          "WARN_CLEARTEXT"
+        ]
+      },
+      "id": "vector_15_self_signature_check_with_modification"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "has_code": false,
+        "has_fixed_physics": true,
+        "size_bytes": 10000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "is_high_refresh": true,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "MODIFICATION_REQUIRED",
+        "required_transforms": [
+          "LOCK_60HZ_DISPLAY_MODE",
+          "SET_HAS_CODE_TRUE"
+        ],
+        "verdict": "YELLOW",
+        "warning_prefixes": []
+      },
+      "id": "vector_16_has_code_false_with_shim"
+    },
+    {
+      "apk": {
+        "abis": [
+          "armeabi-v7a"
+        ],
+        "has_textrel": true,
+        "package_name": "com.example.textrel",
+        "size_bytes": 10000000,
+        "target_sdk": 22,
+        "textrel_libs": [
+          "liblegacy_textrel.so"
+        ]
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 4096,
+        "supported_abis": [
+          "armeabi-v7a",
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "INCOMPATIBLE_TEXTREL",
+        "required_transforms": [],
+        "verdict": "RED",
+        "warning_prefixes": [
+          "WARN_TEXTREL"
+        ]
+      },
+      "id": "vector_17_textrel_api23_plus"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_16kb_status": "UNSAFE",
+        "elf_load_align_64bit": 16384,
+        "has_invalid_elf_layout": true,
+        "package_name": "com.example.unsafe16k",
+        "size_bytes": 15000000,
+        "target_sdk": 28,
+        "uses_cleartext_traffic": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 36,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "INCOMPATIBLE_PAGE_SIZE",
+        "required_transforms": [],
+        "verdict": "RED",
+        "warning_prefixes": []
+      },
+      "id": "vector_18_elf_unsafe_on_api36_red"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_16kb_status": "COMPAT_ONLY",
+        "elf_load_align_64bit": 4096,
+        "force_page_size_compat": true,
+        "package_name": "com.example.forcecompat",
+        "size_bytes": 25000000,
+        "target_sdk": 28,
+        "uses_cleartext_traffic": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 36,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "MODIFICATION_REQUIRED",
+        "required_transforms": [
+          "PAGE_SIZE_COMPAT"
+        ],
+        "verdict": "YELLOW",
+        "warning_prefixes": []
+      },
+      "id": "vector_19_force_page_size_compat_api36"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_16kb_status": "ALIGNED",
+        "elf_load_align_64bit": 16384,
+        "package_name": "com.example.stdcpp",
+        "private_libs": [
+          "libstdc++.so",
+          "libc.so"
+        ],
+        "size_bytes": 10000000,
+        "target_sdk": 28,
+        "uses_cleartext_traffic": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": "DIRECT_INSTALL",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": []
+      },
+      "id": "vector_20_public_lib_libstdcpp_targetsdk28"
+    },
+    {
+      "apk": {
+        "abis": [
+          "armeabi-v7a"
+        ],
+        "elf_16kb_status": "EXEMPT",
+        "package_name": "com.example.arm32",
+        "size_bytes": 10000000,
+        "target_sdk": 28,
+        "uses_cleartext_traffic": true
+      },
+      "bump_target_sdk": null,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a",
+          "armeabi-v7a"
+        ]
+      },
+      "expected": {
+        "install_method": "DIRECT_INSTALL",
+        "reason": "RUNNABLE_UNMODIFIED",
+        "required_transforms": [],
+        "verdict": "GREEN",
+        "warning_prefixes": [
+          "WARN_ELF_EXEMPT"
+        ]
+      },
+      "id": "vector_21_elf_exempt_32bit_warning"
+    },
+    {
+      "apk": {
+        "abis": [
+          "arm64-v8a"
+        ],
+        "elf_load_align_64bit": 16384,
+        "package_name": "com.example.bionicbump",
+        "private_libs": [
+          "libcrypto.so"
+        ],
+        "size_bytes": 10000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": 24,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "UNRESOLVABLE_SYSTEM_LIBRARY",
+        "required_transforms": [],
+        "verdict": "RED",
+        "warning_prefixes": []
+      },
+      "id": "vector_22_bump_target_sdk_24_bionic_rejection"
+    },
+    {
+      "apk": {
+        "abis": [],
+        "package_name": "com.example.bumpperms",
+        "permissions": [
+          "android.permission.CAMERA"
+        ],
+        "size_bytes": 5000000,
+        "target_sdk": 22
+      },
+      "bump_target_sdk": 24,
+      "device": {
+        "install_floor": 24,
+        "os_api_level": 35,
+        "page_size_bytes": 16384,
+        "supported_abis": [
+          "arm64-v8a"
+        ]
+      },
+      "expected": {
+        "install_method": null,
+        "reason": "MODIFICATION_REQUIRED",
+        "required_transforms": [
+          "BUMP_TARGET_SDK"
+        ],
+        "verdict": "YELLOW",
+        "warning_prefixes": [
+          "WARN_RUNTIME_PERMISSIONS_ON_BUMP"
+        ]
+      },
+      "id": "vector_23_bump_target_sdk_24_runtime_perms"
+    }
+  ]
+}

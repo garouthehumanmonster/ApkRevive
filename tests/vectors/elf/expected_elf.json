@@ -1,0 +1,125 @@
+{
+  "files": {
+    "arm32_exempt.so": {
+      "audit_16kb_ok": true,
+      "byte_size": 3072,
+      "dt_needed": [],
+      "fix_modified": false,
+      "fix_problems": [],
+      "has_textrel": false,
+      "is_64bit": false,
+      "min_align": 4096,
+      "private_bionic_libs": [],
+      "reasons": [
+        "32-bit ELF; 16KB page alignment checks apply only to 64-bit binaries"
+      ],
+      "sha256": "54b8d7de48fed24efa30e80a475f048f62ae62dbd18d4e8bba45990ba6256c70",
+      "status": "EXEMPT"
+    },
+    "arm32_textrel.so": {
+      "audit_16kb_ok": true,
+      "byte_size": 1024,
+      "dt_needed": [],
+      "fix_modified": false,
+      "fix_problems": [],
+      "has_textrel": true,
+      "is_64bit": false,
+      "min_align": 4096,
+      "private_bionic_libs": [],
+      "reasons": [
+        "32-bit ELF; 16KB page alignment checks apply only to 64-bit binaries"
+      ],
+      "sha256": "4295bd784c245b39e3896d78de830f453e8f52a7a9a9d17850eff104a6d6b3a5",
+      "status": "EXEMPT"
+    },
+    "arm64_aligned_16k.so": {
+      "audit_16kb_ok": true,
+      "byte_size": 20480,
+      "dt_needed": [],
+      "fix_modified": false,
+      "fix_problems": [],
+      "has_textrel": false,
+      "is_64bit": true,
+      "min_align": 16384,
+      "private_bionic_libs": [],
+      "reasons": [],
+      "sha256": "dcf910e455f15d6f3a998d42f615be6a139e1b11273c03ff9d95642c08694e1a",
+      "status": "ALIGNED"
+    },
+    "arm64_colliding_unsafe.so": {
+      "audit_16kb_ok": false,
+      "byte_size": 10240,
+      "dt_needed": [],
+      "fix_modified": false,
+      "fix_problems": [
+        "Unsafe ELF layout cannot be repaired: PT_LOAD segments 0 (vaddr 0x0..0x1000) and 1 (vaddr 0x2000) collide inside the same 16KB page boundary"
+      ],
+      "has_textrel": false,
+      "is_64bit": true,
+      "min_align": 16384,
+      "private_bionic_libs": [],
+      "reasons": [
+        "PT_LOAD segments 0 (vaddr 0x0..0x1000) and 1 (vaddr 0x2000) collide inside the same 16KB page boundary"
+      ],
+      "sha256": "4db78007bcd0d8d5cec3ce5c2b24507f8d1e9cca51504739d0ac267b7e288eb9",
+      "status": "UNSAFE"
+    },
+    "arm64_compat_4k.so": {
+      "audit_16kb_ok": false,
+      "byte_size": 5120,
+      "dt_needed": [],
+      "fix_modified": false,
+      "fix_problems": [
+        "4KB-linked ELF cannot have virtual addresses shifted without binary relinking; Android 15+ pageSizeCompat backcompat mode required"
+      ],
+      "has_textrel": false,
+      "is_64bit": true,
+      "min_align": 4096,
+      "private_bionic_libs": [],
+      "reasons": [
+        "ELF is 4KB-linked (min_p_align=4096); cannot run natively on 16KB kernel without pageSizeCompat backcompat mode"
+      ],
+      "sha256": "e502c66a250d2bb73c75423f61a46eceaee3b19a9193c5095ae97b96131e9826",
+      "status": "COMPAT_ONLY"
+    },
+    "arm64_compat_4k_rewritten.so": {
+      "audit_16kb_ok": false,
+      "byte_size": 5120,
+      "dt_needed": [],
+      "fix_modified": false,
+      "fix_problems": [
+        "4KB-linked ELF cannot have virtual addresses shifted without binary relinking; Android 15+ pageSizeCompat backcompat mode required"
+      ],
+      "has_textrel": false,
+      "is_64bit": true,
+      "min_align": 4096,
+      "private_bionic_libs": [],
+      "reasons": [
+        "ELF is 4KB-linked (min_p_align=4096); cannot run natively on 16KB kernel without pageSizeCompat backcompat mode"
+      ],
+      "sha256": "e502c66a250d2bb73c75423f61a46eceaee3b19a9193c5095ae97b96131e9826",
+      "status": "COMPAT_ONLY"
+    },
+    "arm64_private_needed.so": {
+      "audit_16kb_ok": true,
+      "byte_size": 800,
+      "dt_needed": [
+        "libc.so",
+        "libcrypto.so",
+        "libgui.so"
+      ],
+      "fix_modified": false,
+      "fix_problems": [],
+      "has_textrel": false,
+      "is_64bit": true,
+      "min_align": 16384,
+      "private_bionic_libs": [
+        "libcrypto.so",
+        "libgui.so"
+      ],
+      "reasons": [],
+      "sha256": "49e35e2772562b07360fade0421545b4d812e067d89b5747d1d96847874b1706",
+      "status": "ALIGNED"
+    }
+  }
+}

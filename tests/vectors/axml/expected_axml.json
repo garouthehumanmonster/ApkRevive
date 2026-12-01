@@ -1,0 +1,81 @@
+{
+  "legacy_apache_nonresize": {
+    "byte_size": 2068,
+    "has_60hz_meta": false,
+    "has_code": false,
+    "has_shim_provider": false,
+    "max_aspect_ratio": null,
+    "min_sdk": 14,
+    "package_name": "com.example.legacyapache",
+    "page_size_compat": null,
+    "resizeable_activity": false,
+    "resource_ids_ascending": true,
+    "sha256": "2dad486f03d9c475955d4a85dcf81ec116022c98786f81b865f439e3bf83491f",
+    "target_sdk": 28,
+    "uses_apache_http_decl": false
+  },
+  "legacy_apache_nonresize_patched": {
+    "byte_size": 2920,
+    "has_60hz_meta": true,
+    "has_code": true,
+    "has_shim_provider": true,
+    "max_aspect_ratio": 2.5,
+    "min_sdk": 14,
+    "options": {
+      "enable_60hz": true,
+      "enable_cutout": true
+    },
+    "package_name": "com.example.legacyapache",
+    "page_size_compat": 32,
+    "resizeable_activity": true,
+    "resource_ids_ascending": true,
+    "sha256": "ff21b26c768db8fe58ec23e5366228ea1cb893e0a7707b4193bedc5c69e780f2",
+    "target_sdk": 28,
+    "transforms": [
+      "SET_HAS_CODE_TRUE",
+      "INJECT_USES_LIBRARY_APACHE_HTTP",
+      "EXPAND_ASPECT_RATIO"
+    ],
+    "uses_apache_http_decl": true
+  },
+  "legacy_target22_basic": {
+    "byte_size": 1816,
+    "has_60hz_meta": false,
+    "has_code": true,
+    "has_shim_provider": false,
+    "max_aspect_ratio": null,
+    "min_sdk": 14,
+    "package_name": "com.example.target22",
+    "page_size_compat": null,
+    "resizeable_activity": null,
+    "resource_ids_ascending": true,
+    "sha256": "6aba3fefd070cd731dde30433a6479774a5b527f511f7f1ee40d3e143eed8b2b",
+    "target_sdk": 22,
+    "uses_apache_http_decl": false
+  },
+  "legacy_target22_bumped24_patched": {
+    "byte_size": 2088,
+    "has_60hz_meta": false,
+    "has_code": true,
+    "has_shim_provider": false,
+    "max_aspect_ratio": null,
+    "min_sdk": 14,
+    "options": {
+      "bump_target_sdk": 24
+    },
+    "package_name": "com.example.target22",
+    "page_size_compat": 32,
+    "resizeable_activity": true,
+    "resource_ids_ascending": true,
+    "sha256": "d8ebfadb5f74b3d81e9c6f1b4b2ae8dd087672891899b70e6d3eaddd83b32560",
+    "target_sdk": 24,
+    "transforms": [],
+    "uses_apache_http_decl": true
+  },
+  "malformed_utf16": {
+    "byte_size": 148,
+    "expected_chunk_hex": "0x0104",
+    "expected_exception": "UnsupportedAxmlChunk",
+    "sha256": "eafce81f7cc018e27f13c5283885f6acdf158a53cdaf3dfbf61404cce10d593b"
+  }
+}

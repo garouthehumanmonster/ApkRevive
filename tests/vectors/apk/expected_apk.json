@@ -1,0 +1,91 @@
+{
+  "duplicate_entry": {
+    "byte_size": 509,
+    "expected_error_substring": "Duplicate entry name",
+    "observed_error": "Duplicate entry name detected in ZIP: classes.dex",
+    "sha256": "c0bf624e4efd99bb1d57a2438e5cc2018a28289addf234d18b8337fe32d4bcd5",
+    "validate_zip": false
+  },
+  "minimal_4k_revived_aligned": {
+    "aligned": true,
+    "byte_size": 45388,
+    "cd_aligned_4k": true,
+    "cd_offset_mod_4096": 0,
+    "compress_types": {
+      "AndroidManifest.xml": 0,
+      "classes.dex": 0,
+      "classes2.dex": 0,
+      "lib/arm64-v8a/libtest.so": 0,
+      "resources.arsc": 0
+    },
+    "dex_entries": [
+      "classes.dex",
+      "classes2.dex"
+    ],
+    "elf_16kb_status": "COMPAT_ONLY",
+    "has_invalid_elf_layout": false,
+    "has_shim": true,
+    "min_align_64bit": 4096,
+    "sha256": "ffa6aba1370d5d7ed5095800c48bf2ae2317b0a2117fc4f169ec420de18bc70c",
+    "stored_entries": {
+      "AndroidManifest.xml": {
+        "aligned": true,
+        "required_align": 4
+      },
+      "classes.dex": {
+        "aligned": true,
+        "required_align": 4
+      },
+      "classes2.dex": {
+        "aligned": true,
+        "required_align": 4
+      },
+      "lib/arm64-v8a/libtest.so": {
+        "aligned": true,
+        "required_align": 16384
+      },
+      "resources.arsc": {
+        "aligned": true,
+        "required_align": 16384
+      }
+    },
+    "validate_zip": true
+  },
+  "minimal_4k_unaligned": {
+    "aligned": false,
+    "byte_size": 8841,
+    "cd_aligned_4k": false,
+    "compress_types": {
+      "AndroidManifest.xml": 0,
+      "classes.dex": 0,
+      "lib/arm64-v8a/libtest.so": 8,
+      "resources.arsc": 8
+    },
+    "dex_entries": [
+      "classes.dex"
+    ],
+    "elf_16kb_status": "COMPAT_ONLY",
+    "has_invalid_elf_layout": false,
+    "has_shim": false,
+    "min_align_64bit": 4096,
+    "sha256": "f4861d36fc610004b6c9c72ee4fa3601c66fb2a3a0b393b7a2b57d58e31df33b",
+    "stored_entries": {
+      "AndroidManifest.xml": {
+        "aligned": false,
+        "required_align": 4
+      },
+      "classes.dex": {
+        "aligned": false,
+        "required_align": 4
+      }
+    },
+    "validate_zip": true
+  },
+  "zip_slip": {
+    "byte_size": 136,
+    "expected_error_substring": "Zip-slip",
+    "observed_error": "Zip-slip path traversal detected: ../../evil.so",
+    "sha256": "7ea76238f360ba06afb92e0a36403f61774de68d65651cec9181731a88be0005",
+    "validate_zip": false
+  }
+}

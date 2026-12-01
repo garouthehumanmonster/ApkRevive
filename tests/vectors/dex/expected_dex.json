@@ -1,0 +1,22 @@
+{
+  "canonical_shim_is_shim": true,
+  "canonical_shim_sha256": "29502fbaebc7c96457792a13cbfb2bcb6bde667195235638aaf83da74b54a265",
+  "canonical_shim_size": 3204,
+  "dummy_classes3_dex_is_shim": false,
+  "dummy_classes_dex_is_shim": false,
+  "existing_dex_names": [
+    "classes.dex",
+    "classes3.dex"
+  ],
+  "expected_next_multidex_name": "classes2.dex",
+  "files": {
+    "dummy_classes.dex": {
+      "byte_size": 145,
+      "sha256": "1068777e863e0fdf91cb9acebed2eae7e76cdfa81826fb953d266d0ca6e4f994"
+    },
+    "dummy_classes3.dex": {
+      "byte_size": 146,
+      "sha256": "bdaa00c244b7efd87bf3a4c375a39dd681e109ae872a8c8fa01c8fb662e3b431"
+    }
+  }
+}

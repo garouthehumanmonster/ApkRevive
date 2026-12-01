@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 *.so
 !apkrevive/stubs/**/*.so
+!tests/vectors/elf/*.so
 .pytest_cache/
 .coverage
 htmlcov/
