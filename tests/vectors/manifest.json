@@ -5,11 +5,11 @@
       "size": 509
     },
     "apk/expected_apk.json": {
-      "sha256": "c54a8d7f76b6a6531eb8e04bba1b6530669492e6ae30192640075ac3a9427dea",
+      "sha256": "b1ee37ca30a77bb485e58d507c8e44b9d379f2b77d5600d99e61a1aa902aff1e",
       "size": 2414
     },
     "apk/minimal_4k_revived_aligned.apk": {
-      "sha256": "ffa6aba1370d5d7ed5095800c48bf2ae2317b0a2117fc4f169ec420de18bc70c",
+      "sha256": "de5674015723eafb0f9d3c7ef39c3ad46bcb7b3a54fc1ecd1d2a61b8fce4fb66",
       "size": 45388
     },
     "apk/minimal_4k_unaligned.apk": {

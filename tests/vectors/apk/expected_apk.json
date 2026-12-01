@@ -26,7 +26,7 @@
     "has_invalid_elf_layout": false,
     "has_shim": true,
     "min_align_64bit": 4096,
-    "sha256": "ffa6aba1370d5d7ed5095800c48bf2ae2317b0a2117fc4f169ec420de18bc70c",
+    "sha256": "de5674015723eafb0f9d3c7ef39c3ad46bcb7b3a54fc1ecd1d2a61b8fce4fb66",
     "stored_entries": {
       "AndroidManifest.xml": {
         "aligned": true,

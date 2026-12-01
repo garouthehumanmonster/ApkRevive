@@ -74,6 +74,16 @@ def _make_zip_info(
 @contextlib.contextmanager
 def _deterministic_zip_environment() -> Iterator[None]:
     orig_init = zipfile.ZipInfo.__init__
+    orig_file_header = zipfile.ZipInfo.FileHeader
+
+    def _normalize_zipinfo(zinfo: zipfile.ZipInfo) -> None:
+        zinfo.create_system = 3
+        zinfo.create_version = 20
+        zinfo.extract_version = 20
+        zinfo.date_time = FIXED_ZIP_TIME
+        zinfo.flag_bits = 0
+        zinfo.internal_attr = 0
+        zinfo.external_attr = 0o644 << 16
 
     def fixed_init(
         self: zipfile.ZipInfo,
@@ -81,15 +91,19 @@ def _deterministic_zip_environment() -> Iterator[None]:
         date_time: Tuple[int, int, int, int, int, int] = FIXED_ZIP_TIME,
     ) -> None:
         orig_init(self, filename=filename, date_time=FIXED_ZIP_TIME)
-        self.create_system = 3
-        self.create_version = 20
-        self.extract_version = 20
+        _normalize_zipinfo(self)
+
+    def fixed_file_header(self: zipfile.ZipInfo, zip64: Optional[bool] = None) -> bytes:
+        _normalize_zipinfo(self)
+        return orig_file_header(self, zip64=zip64)
 
     zipfile.ZipInfo.__init__ = fixed_init  # type: ignore[method-assign]
+    zipfile.ZipInfo.FileHeader = fixed_file_header  # type: ignore[method-assign]
     try:
         yield
     finally:
         zipfile.ZipInfo.__init__ = orig_init  # type: ignore[method-assign]
+        zipfile.ZipInfo.FileHeader = orig_file_header  # type: ignore[method-assign]
 
 
 def _build_elf64(
@@ -754,11 +768,16 @@ def _build_apk_vectors(
 
         unaligned_path.write_bytes(minimal_unaligned)
 
-        with zipfile.ZipFile(unaligned_path, "r") as zin, zipfile.ZipFile(manifest_updated_path, "w") as zout:
-            for item in zin.infolist():
-                payload = manifest_patched if item.filename == "AndroidManifest.xml" else zin.read(item.filename)
-                zi = _make_zip_info(item.filename, item.compress_type, item.external_attr)
-                zout.writestr(zi, payload)
+        manifest_updated_path.write_bytes(
+            _build_deterministic_zip(
+                [
+                    ("AndroidManifest.xml", manifest_patched, zipfile.ZIP_STORED),
+                    ("classes.dex", dummy_classes, zipfile.ZIP_STORED),
+                    ("resources.arsc", arsc_payload, zipfile.ZIP_DEFLATED),
+                    ("lib/arm64-v8a/libtest.so", arm64_compat_4k, zipfile.ZIP_DEFLATED),
+                ]
+            )
+        )
 
         with _deterministic_zip_environment():
             injected, injected_name = inject_dex_shim(str(manifest_updated_path), str(dex_injected_path))
