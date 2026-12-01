@@ -19,6 +19,15 @@ CANONICAL_SHIM_SHA256 = "29502fbaebc7c96457792a13cbfb2bcb6bde667195235638aaf83da
 SHIM_DIR = Path(__file__).resolve().parent
 SHIM_JAVA_PATH = SHIM_DIR / "ApkReviveInitProvider.java"
 SHIM_DEX_PATH = SHIM_DIR / "shim.dex"
+ANDROID_SHIM_DEX_PATH = (
+    Path(__file__).resolve().parent.parent.parent
+    / "apkrevive-android"
+    / "app"
+    / "src"
+    / "main"
+    / "assets"
+    / "shim.dex"
+)
 
 
 def find_sdk_root() -> Path:
@@ -150,6 +159,9 @@ def build_shim(output_dex_path: Optional[Path] = None, force: bool = False) -> b
         target_path = Path(output_dex_path)
         target_path.parent.mkdir(parents=True, exist_ok=True)
         target_path.write_bytes(dex_bytes)
+        if target_path.resolve() == SHIM_DEX_PATH.resolve() and (SHIM_DIR.parent.parent / "apkrevive-android").is_dir():
+            ANDROID_SHIM_DEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+            ANDROID_SHIM_DEX_PATH.write_bytes(dex_bytes)
 
     return dex_bytes
 
@@ -171,6 +183,18 @@ def main(argv=None):
             print(f"[-] Verification failed! Expected {CANONICAL_SHIM_SHA256}, got {digest}", file=sys.stderr)
             return 1
         print(f"[+] Verified canonical hash match for {SHIM_DEX_PATH} ({digest})")
+        if (SHIM_DIR.parent.parent / "apkrevive-android").is_dir():
+            if not ANDROID_SHIM_DEX_PATH.exists():
+                print(f"[-] Android asset shim.dex not found at {ANDROID_SHIM_DEX_PATH}", file=sys.stderr)
+                return 1
+            android_digest = hashlib.sha256(ANDROID_SHIM_DEX_PATH.read_bytes()).hexdigest()
+            if android_digest != CANONICAL_SHIM_SHA256:
+                print(
+                    f"[-] Android asset verification failed! Expected {CANONICAL_SHIM_SHA256}, got {android_digest}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(f"[+] Verified canonical hash match for {ANDROID_SHIM_DEX_PATH} ({android_digest})")
         return 0
 
     print(f"[*] Building ApkRevive shim from {SHIM_JAVA_PATH}...")
