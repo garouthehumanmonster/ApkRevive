@@ -17,6 +17,8 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.android.tools.build:apksig:8.6.0")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.79")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
