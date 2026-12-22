@@ -9,9 +9,18 @@ import com.apkrevive.core.ApkMetadata
 import com.apkrevive.core.DeviceProfile
 import com.apkrevive.core.TriageEvaluator
 import com.apkrevive.core.TriageResult
+import com.apkrevive.installer.DeliveryMode
 import com.apkrevive.installer.InstallResultReceiver
+import com.apkrevive.installer.PermissionGrantResult
 import com.apkrevive.installer.ShizukuConnectionState
 import com.apkrevive.installer.ShizukuPackageInstallerBridge
+import com.apkrevive.installer.ShizukuPermissionGranter
+import com.apkrevive.patcher.AxmlPatchOptions
+import com.apkrevive.patcher.DexSurgeon
+import com.apkrevive.patcher.KeystoreManager
+import com.apkrevive.patcher.PatchPipeline
+import com.apkrevive.patcher.PatchRequest
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +41,10 @@ data class ApkReviveUiState(
     val expandAspectRatio: Boolean = false,
     val lock60Hz: Boolean = false,
     val expandCutout: Boolean = false,
+    val bumpTargetSdk: Boolean = false,
+    val deliveryMode: DeliveryMode = DeliveryMode.SHIZUKU_INSTALL,
+    val lastPatchedApkPath: String? = null,
+    val permissionGrantResults: List<PermissionGrantResult> = emptyList(),
     val isInstalling: Boolean = false,
     val installStatusMessage: String? = null,
     val installSuccess: Boolean? = null,
@@ -204,6 +217,176 @@ class ApkReviveViewModel(
 
     fun onToggleCutout(enabled: Boolean) {
         _uiState.update { it.copy(expandCutout = enabled) }
+    }
+
+    fun onToggleBumpTargetSdk(enabled: Boolean) {
+        _uiState.update { it.copy(bumpTargetSdk = enabled) }
+    }
+
+    fun onSelectDeliveryMode(mode: DeliveryMode) {
+        _uiState.update { it.copy(deliveryMode = mode) }
+    }
+
+    fun resolveRecommendedDeliveryMode(
+        shizukuAuthorized: Boolean,
+        targetSdk: Int,
+        hostFloor: Int
+    ): DeliveryMode = when {
+        shizukuAuthorized -> DeliveryMode.SHIZUKU_INSTALL
+        targetSdk < hostFloor -> DeliveryMode.STANDARD_INSTALL
+        else -> DeliveryMode.STANDARD_INSTALL
+    }
+
+    fun patchAndDeliver(context: Context) {
+        val currentState = _uiState.value
+        val uri = currentState.selectedApkUri
+        if (uri == null) {
+            val msg = "Please select an APK file before patching."
+            _uiState.update { it.copy(installStatusMessage = msg) }
+            _reviveJobState.value = ReviveJobState.InstallFailed(-1, msg, "Choose an APK file from device storage.")
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                isInstalling = true,
+                installStatusMessage = "Starting on-device patch pipeline...",
+                installSuccess = null
+            )
+        }
+
+        viewModelScope.launch(ioDispatcher) {
+            val cacheDir = File(context.cacheDir, "apkrevive_job_${System.nanoTime()}").apply { mkdirs() }
+            val inputCopy = File(cacheDir, "input.apk")
+            val outputApk = File(context.cacheDir, "revived_latest.apk")
+            try {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    inputCopy.outputStream().use { out -> input.copyTo(out) }
+                } ?: throw IllegalStateException("Could not open selected APK stream.")
+
+                val shimBytes = context.assets.open("shim.dex").use { it.readBytes() }
+                val ksDir = File(context.filesDir, "keystore")
+                val signingConfig = KeystoreManager.ensurePkcs12Keystore(
+                    File(ksDir, "apkrevive.p12"),
+                    File(ksDir, "apkrevive.pwd")
+                )
+                val deviceProfile = getHostDeviceProfile(context)
+                val targetSdk = currentState.apkMetadata?.targetSdk ?: deviceProfile.installFloor
+                val shouldBump = currentState.bumpTargetSdk ||
+                    (!currentState.isShizukuAuthorized &&
+                        currentState.deliveryMode == DeliveryMode.STANDARD_INSTALL &&
+                        targetSdk < deviceProfile.installFloor)
+
+                val outcome = PatchPipeline.execute(
+                    PatchRequest(
+                        inputApk = inputCopy,
+                        workDir = cacheDir,
+                        outputApk = outputApk,
+                        shimDexBytes = shimBytes,
+                        expectedShimSha256 = DexSurgeon.CANONICAL_SHIM_SHA256,
+                        axmlOptions = AxmlPatchOptions(
+                            bumpTargetSdk = if (shouldBump) deviceProfile.installFloor else null,
+                            expandAspectRatio = currentState.expandAspectRatio,
+                            enable60Hz = currentState.lock60Hz,
+                            enableCutout = currentState.expandCutout,
+                            pageSizeCompat = true,
+                            injectShim = true
+                        ),
+                        signingConfig = signingConfig
+                    ),
+                    onStage = { step, index, total, fraction ->
+                        _reviveJobState.value = ReviveJobState.ExecutingPipeline(step, index, total, fraction)
+                    }
+                )
+
+                _uiState.update {
+                    it.copy(
+                        lastPatchedApkPath = outcome.outputApk.absolutePath,
+                        installStatusMessage = "Patched ${outcome.packageName} (aligned=${outcome.alignmentVerified}, signed=${outcome.signatureVerified})"
+                    )
+                }
+
+                when (currentState.deliveryMode) {
+                    DeliveryMode.SHIZUKU_INSTALL -> {
+                        val result = outputApk.inputStream().use { stream ->
+                            ShizukuPackageInstallerBridge.installApk(
+                                context = context,
+                                apkStream = stream,
+                                apkSize = outputApk.length(),
+                                bypassLowTargetSdk = outcome.effectiveTargetSdk < deviceProfile.installFloor
+                            )
+                        }
+                        result.fold(
+                            onSuccess = {
+                                _reviveJobState.value = ReviveJobState.InstallSuccess(outcome.packageName)
+                                _uiState.update {
+                                    it.copy(
+                                        isInstalling = false,
+                                        installSuccess = true,
+                                        installedPackageName = outcome.packageName,
+                                        installStatusMessage = "Patched & installed ${outcome.packageName}."
+                                    )
+                                }
+                            },
+                            onFailure = { err ->
+                                val exp = ShizukuPackageInstallerBridge.parseInstallError(-1, err.message)
+                                _reviveJobState.value = ReviveJobState.InstallFailed(
+                                    exp.errorCode, exp.humanExplanation, exp.remediation
+                                )
+                                _uiState.update {
+                                    it.copy(
+                                        isInstalling = false,
+                                        installSuccess = false,
+                                        installStatusMessage = "Patched APK ready to export; install failed: ${exp.humanExplanation}"
+                                    )
+                                }
+                            }
+                        )
+                    }
+                    DeliveryMode.STANDARD_INSTALL, DeliveryMode.EXPORT_APK -> {
+                        _reviveJobState.value = ReviveJobState.AwaitingInstaller(
+                            reason = "Patched APK ready for ${currentState.deliveryMode.name.lowercase().replace('_', ' ')}.",
+                            resumeStep = "EXPORT_OR_INSTALL"
+                        )
+                        _uiState.update { it.copy(isInstalling = false, installSuccess = true) }
+                    }
+                }
+            } catch (t: Throwable) {
+                val msg = "Patch failed: ${t.message ?: t.javaClass.simpleName}"
+                _reviveJobState.value = ReviveJobState.InstallFailed(-1, msg, "Inspect APK and free cache storage, then retry.")
+                _uiState.update {
+                    it.copy(isInstalling = false, installSuccess = false, installStatusMessage = msg)
+                }
+            } finally {
+                cacheDir.deleteRecursively()
+            }
+        }
+    }
+
+    fun exportPatchedApk(context: Context, destinationUri: Uri) {
+        val path = _uiState.value.lastPatchedApkPath
+        val source = if (path != null) File(path) else null
+        if (source == null || !source.isFile) {
+            _uiState.update { it.copy(installStatusMessage = "No patched APK available to export.") }
+            return
+        }
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                context.contentResolver.openOutputStream(destinationUri)?.use { out ->
+                    source.inputStream().use { input -> input.copyTo(out) }
+                } ?: throw IllegalStateException("Could not open export destination.")
+                _uiState.update { it.copy(installStatusMessage = "Exported patched APK.") }
+            } catch (t: Throwable) {
+                _uiState.update { it.copy(installStatusMessage = "Export failed: ${t.message ?: "I/O error"}") }
+            }
+        }
+    }
+
+    fun grantPermissionsViaShizuku(packageName: String, permissions: List<String>) {
+        viewModelScope.launch(ioDispatcher) {
+            val results = ShizukuPermissionGranter.grantPermissions(packageName, permissions)
+            _uiState.update { it.copy(permissionGrantResults = results) }
+        }
     }
 
     fun installApk(context: Context) {
