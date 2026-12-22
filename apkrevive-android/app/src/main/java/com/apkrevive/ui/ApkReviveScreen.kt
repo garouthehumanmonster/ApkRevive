@@ -53,6 +53,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,6 +100,7 @@ import com.apkrevive.core.TriageEvaluator
 import com.apkrevive.core.TriageResult
 import com.apkrevive.core.TriageSignal
 import com.apkrevive.core.Verdict
+import com.apkrevive.installer.DeliveryMode
 import com.apkrevive.installer.ShizukuConnectionState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -123,6 +125,22 @@ fun ApkReviveScreen(
     ) { uri: Uri? ->
         if (uri != null) {
             viewModel.onFileSelected(context, uri)
+        }
+    }
+
+    val exportApkLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.exportPatchedApk(context, uri)
+        }
+    }
+
+    val exportKeystoreLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/x-pkcs12")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.exportKeystore(context, uri)
         }
     }
 
@@ -240,21 +258,33 @@ fun ApkReviveScreen(
                     lock60Hz = uiState.lock60Hz,
                     onLock60HzChange = { viewModel.onToggleLock60Hz(it) },
                     expandCutout = uiState.expandCutout,
-                    onExpandCutoutChange = { viewModel.onToggleCutout(it) }
+                    onExpandCutoutChange = { viewModel.onToggleCutout(it) },
+                    bumpTargetSdk = uiState.bumpTargetSdk,
+                    onBumpTargetSdkChange = { viewModel.onToggleBumpTargetSdk(it) }
                 )
             }
 
             // 5. Primary Action Button Card
             InstallActionCard(
-                canInstall = uiState.isShizukuAuthorized && uiState.selectedApkUri != null && uiState.triageResult?.verdict != Verdict.RED,
+                canInstall = uiState.selectedApkUri != null &&
+                    uiState.triageResult?.verdict != Verdict.RED &&
+                    (uiState.deliveryMode != DeliveryMode.SHIZUKU_INSTALL || uiState.isShizukuAuthorized),
                 isInstalling = uiState.isInstalling,
                 isShizukuAuthorized = uiState.isShizukuAuthorized,
                 isShizukuAvailable = uiState.isShizukuAvailable,
+                deliveryMode = uiState.deliveryMode,
+                onSelectDeliveryMode = { viewModel.onSelectDeliveryMode(it) },
+                hasPatchedApk = uiState.lastPatchedApkPath != null,
+                onExportPatchedApk = {
+                    val base = uiState.selectedApkName?.removeSuffix(".apk") ?: "revived"
+                    exportApkLauncher.launch("${base}.revived.apk")
+                },
+                onExportKeystore = { exportKeystoreLauncher.launch("apkrevive.p12") },
                 triageResult = uiState.triageResult,
                 installStatusMessage = uiState.installStatusMessage,
                 installSuccess = uiState.installSuccess,
                 onInstallClick = {
-                    viewModel.installApk(context)
+                    viewModel.patchAndDeliver(context)
                 },
                 onRequestPermission = onRequestShizukuPermission
             )
@@ -1580,7 +1610,9 @@ fun ModernizerTogglesCard(
     lock60Hz: Boolean,
     onLock60HzChange: (Boolean) -> Unit,
     expandCutout: Boolean,
-    onExpandCutoutChange: (Boolean) -> Unit
+    onExpandCutoutChange: (Boolean) -> Unit,
+    bumpTargetSdk: Boolean = false,
+    onBumpTargetSdkChange: (Boolean) -> Unit = {}
 ) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
@@ -1643,7 +1675,7 @@ fun ModernizerTogglesCard(
                 description = stringResource(R.string.toggle_aspect_ratio_desc),
                 checked = expandAspectRatio,
                 onCheckedChange = onExpandAspectRatioChange,
-                enabled = false
+                enabled = true
             )
 
             ToggleItem(
@@ -1651,7 +1683,7 @@ fun ModernizerTogglesCard(
                 description = stringResource(R.string.toggle_lock_60hz_desc),
                 checked = lock60Hz,
                 onCheckedChange = onLock60HzChange,
-                enabled = false
+                enabled = true
             )
 
             ToggleItem(
@@ -1659,7 +1691,15 @@ fun ModernizerTogglesCard(
                 description = stringResource(R.string.toggle_cutout_desc),
                 checked = expandCutout,
                 onCheckedChange = onExpandCutoutChange,
-                enabled = false
+                enabled = true
+            )
+
+            ToggleItem(
+                title = stringResource(R.string.toggle_bump_target_sdk_title),
+                description = stringResource(R.string.toggle_bump_target_sdk_desc),
+                checked = bumpTargetSdk,
+                onCheckedChange = onBumpTargetSdkChange,
+                enabled = true
             )
         }
     }
@@ -1715,12 +1755,18 @@ fun ToggleItem(
 // ---------------------------------------------------------------------------
 // 5. Install Action Card
 // ---------------------------------------------------------------------------
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InstallActionCard(
     canInstall: Boolean,
     isInstalling: Boolean,
     isShizukuAuthorized: Boolean,
     isShizukuAvailable: Boolean,
+    deliveryMode: DeliveryMode = DeliveryMode.SHIZUKU_INSTALL,
+    onSelectDeliveryMode: (DeliveryMode) -> Unit = {},
+    hasPatchedApk: Boolean = false,
+    onExportPatchedApk: () -> Unit = {},
+    onExportKeystore: () -> Unit = {},
     triageResult: TriageResult?,
     installStatusMessage: String?,
     installSuccess: Boolean?,
@@ -1747,23 +1793,47 @@ fun InstallActionCard(
                 modifier = Modifier.semantics { heading() }
             )
 
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                FilterChip(
+                    selected = deliveryMode == DeliveryMode.SHIZUKU_INSTALL,
+                    onClick = { onSelectDeliveryMode(DeliveryMode.SHIZUKU_INSTALL) },
+                    label = { Text(stringResource(R.string.delivery_shizuku)) }
+                )
+                FilterChip(
+                    selected = deliveryMode == DeliveryMode.STANDARD_INSTALL,
+                    onClick = { onSelectDeliveryMode(DeliveryMode.STANDARD_INSTALL) },
+                    label = { Text(stringResource(R.string.delivery_standard)) }
+                )
+                FilterChip(
+                    selected = deliveryMode == DeliveryMode.EXPORT_APK,
+                    onClick = { onSelectDeliveryMode(DeliveryMode.EXPORT_APK) },
+                    label = { Text(stringResource(R.string.delivery_export)) }
+                )
+            }
+
+            val needsShizukuAuth = deliveryMode == DeliveryMode.SHIZUKU_INSTALL && !isShizukuAuthorized
             val buttonText = when {
-                !isShizukuAuthorized -> stringResource(R.string.btn_authorize_to_install)
+                needsShizukuAuth -> stringResource(R.string.btn_authorize_to_install)
                 triageResult?.verdict == Verdict.RED -> stringResource(R.string.btn_cannot_install)
+                deliveryMode == DeliveryMode.EXPORT_APK -> stringResource(R.string.btn_patch_export)
                 triageResult?.verdict == Verdict.YELLOW -> stringResource(R.string.btn_apply_fixes_install)
                 else -> stringResource(R.string.btn_install_app)
             }
 
             val isEnabled = when {
                 isInstalling -> false
-                !isShizukuAuthorized -> isShizukuAvailable
+                needsShizukuAuth -> isShizukuAvailable
                 triageResult?.verdict == Verdict.RED -> false
                 else -> canInstall
             }
 
             Button(
                 onClick = {
-                    if (!isShizukuAuthorized) {
+                    if (needsShizukuAuth) {
                         onRequestPermission()
                     } else {
                         onInstallClick()
@@ -1793,7 +1863,7 @@ fun InstallActionCard(
                     )
                 } else {
                     Icon(
-                        imageVector = if (!isShizukuAuthorized) Icons.Default.Security else Icons.Default.SystemUpdate,
+                        imageVector = if (needsShizukuAuth) Icons.Default.Security else Icons.Default.SystemUpdate,
                         contentDescription = null,
                         modifier = Modifier.size(22.dp)
                     )
@@ -1806,7 +1876,23 @@ fun InstallActionCard(
                 }
             }
 
-            if (!isShizukuAuthorized) {
+            if (hasPatchedApk) {
+                OutlinedButton(
+                    onClick = onExportPatchedApk,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.btn_export_patched_apk))
+                }
+            }
+
+            OutlinedButton(
+                onClick = onExportKeystore,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.btn_export_keystore))
+            }
+
+            if (needsShizukuAuth) {
                 Text(
                     text = stringResource(R.string.status_requires_permission),
                     style = MaterialTheme.typography.bodySmall,

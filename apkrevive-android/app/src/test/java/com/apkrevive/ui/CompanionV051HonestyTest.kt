@@ -68,65 +68,49 @@ class CompanionV051HonestyTest {
     }
 
     @Test
-    fun installButtonCopyReflectsUnpatchedV051ShizukuInstall() {
+    fun installButtonCopyReflectsV060OnDevicePatching() {
         val strings = loadStringResources()
         val buttonText = strings["btn_apply_fixes_install"]
         assertNotNull("btn_apply_fixes_install string must exist", buttonText)
         val value = buttonText!!
 
         assertFalse(
-            "v0.5.1 install button must not claim 'Apply Fixes': $value",
-            value.contains("Apply Fixes", ignoreCase = true)
-        )
-        assertTrue(
-            "v0.5.1 install button must reference Shizuku install: $value",
-            value.contains("Install", ignoreCase = true) && value.contains("Shizuku", ignoreCase = true)
-        )
-        assertTrue(
-            "v0.5.1 install button must indicate unpatched APK install: $value",
+            "v0.6.0 install button must not claim unpatched install: $value",
             value.contains("Unpatched", ignoreCase = true)
+        )
+        assertTrue(
+            "v0.6.0 install button must reference applying fixes: $value",
+            value.contains("Apply Fixes", ignoreCase = true)
         )
     }
 
     @Test
-    fun yellowTriageDescriptionPointsToDesktopCliAndV060() {
+    fun yellowTriageDescriptionReflectsV060OnDevicePatching() {
         val strings = loadStringResources()
         val desc = strings["triage_yellow_desc"]
         assertNotNull("triage_yellow_desc string must exist", desc)
         val value = desc!!
 
-        assertFalse(
-            "v0.5.1 triage description must not claim automatic on-device fixes: $value",
-            value.contains("will apply automatic fixes", ignoreCase = true)
+        assertTrue(
+            "triage_yellow_desc must reference v0.6.0 on-device patching: $value",
+            value.contains("v0.6.0") && value.contains("shim.dex v2")
         )
         assertTrue(
-            "triage_yellow_desc must reference desktop CLI 'apkrevive patch': $value",
-            value.contains("apkrevive patch")
-        )
-        assertTrue(
-            "triage_yellow_desc must reference v0.6.0 roadmap for on-device patching: $value",
-            value.contains("v0.6.0")
-        )
-        assertTrue(
-            "triage_yellow_desc must explain v0.5.1 Shizuku install behavior: $value",
+            "triage_yellow_desc must reference Shizuku delivery: $value",
             value.contains("Shizuku", ignoreCase = true)
         )
     }
 
     @Test
-    fun togglesNoticeExplainsV060PreviewAndDesktopCli() {
+    fun togglesNoticeReflectsLiveV060PatchOptions() {
         val strings = loadStringResources()
         val notice = strings["toggles_v060_notice"]
         assertNotNull("toggles_v060_notice string must exist", notice)
         val value = notice!!
 
         assertTrue(
-            "toggles_v060_notice must mention v0.6.0 on-device patching: $value",
-            value.contains("v0.6.0")
-        )
-        assertTrue(
-            "toggles_v060_notice must mention desktop CLI 'apkrevive patch': $value",
-            value.contains("apkrevive patch")
+            "toggles_v060_notice must mention v0.6.0 and shim.dex v2: $value",
+            value.contains("v0.6.0") && value.contains("shim.dex v2")
         )
     }
 
