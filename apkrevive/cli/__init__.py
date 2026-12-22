@@ -193,6 +193,8 @@ def run_patch(
     key_alias: Optional[str] = None,
     key_pass: Optional[str] = None,
     quiet: bool = False,
+    enable_60hz: bool = True,
+    enable_cutout: bool = True,
 ) -> PatchReport:
     """Executes the binary mutation pipeline to revive a legacy APK."""
     validate_zip_archive(input_apk)
@@ -239,8 +241,8 @@ def run_patch(
             options={
                 "bump_target_sdk": target_sdk_to_set,
                 "inject_shim": True,
-                "enable_60hz": True,
-                "enable_cutout": True,
+                "enable_60hz": enable_60hz,
+                "enable_cutout": enable_cutout,
             },
         )
 
@@ -511,6 +513,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_patch.add_argument("apk", help="Path to input APK file")
     p_patch.add_argument("-o", "--output", default=None, help="Path for output revived APK")
     p_patch.add_argument("--bump-target-sdk", type=int, default=None, help="Override targetSdkVersion")
+    p_patch.add_argument(
+        "--lock-60hz",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Emit apkrevive.enable_60hz_lock metadata for runtime 60Hz cap",
+    )
+    p_patch.add_argument(
+        "--expand-cutout",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Emit apkrevive.enable_cutout metadata for short-edges cutout expansion",
+    )
     p_patch.add_argument("--no-sign", action="store_true", help="Skip APK V2/V3 signing step")
     p_patch.add_argument("--keystore", default=None, help="Path to custom PKCS12 keystore")
     p_patch.add_argument("--ks", default=None, help=argparse.SUPPRESS)
@@ -602,6 +616,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 keystore_pass=getattr(args, "ks_pass", None),
                 key_alias=getattr(args, "ks_alias", None),
                 key_pass=getattr(args, "key_pass", None),
+                enable_60hz=bool(getattr(args, "lock_60hz", True)),
+                enable_cutout=bool(getattr(args, "expand_cutout", True)),
             )
             if args.json:
                 print(json.dumps(rep.to_dict(), indent=2))

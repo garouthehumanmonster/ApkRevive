@@ -871,6 +871,16 @@ object AxmlPatcher {
             }
         }
 
+        if (options.enableCutout) {
+            val metaCutout = findChild(appNode, "meta-data", "name", "apkrevive.enable_cutout")
+            if (metaCutout == null) {
+                val metaNode = AxmlNode(tag = "meta-data")
+                setAttr(metaNode, "name", "apkrevive.enable_cutout")
+                setAttr(metaNode, "value", true)
+                appNode.children.add(metaNode)
+            }
+        }
+
         if (options.forceHasCode || effectiveInjectShim) {
             setAttr(appNode, "hasCode", true)
             val pkgName = getAttr(root, "package")?.rawValue?.takeIf { it.isNotEmpty() } ?: "com.apkrevive.app"

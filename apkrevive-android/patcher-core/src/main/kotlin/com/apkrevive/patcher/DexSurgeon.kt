@@ -6,7 +6,7 @@ import java.util.Locale
 object DexSurgeon {
 
     const val CANONICAL_SHIM_SHA256 =
-        "29502fbaebc7c96457792a13cbfb2bcb6bde667195235638aaf83da74b54a265"
+        "ff6255dde5a93bbd182583beaef910611b3f3a3238842c6f6623e5e0cbe06794"
 
     private const val MIN_DEX_HEADER_BYTES = 40
     private const val HEX_DIGITS = "0123456789abcdef"

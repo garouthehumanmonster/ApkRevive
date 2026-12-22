@@ -5,12 +5,12 @@
       "size": 509
     },
     "apk/expected_apk.json": {
-      "sha256": "b1ee37ca30a77bb485e58d507c8e44b9d379f2b77d5600d99e61a1aa902aff1e",
+      "sha256": "5aa37e1946571cbd0193febd815f55415959b7afe254fb198931677d78673fb9",
       "size": 2414
     },
     "apk/minimal_4k_revived_aligned.apk": {
-      "sha256": "de5674015723eafb0f9d3c7ef39c3ad46bcb7b3a54fc1ecd1d2a61b8fce4fb66",
-      "size": 45388
+      "sha256": "95322a8dc7aaa5ce5775d36d31142be431bc6e4f7bd39670e81a3fe8fb4d953c",
+      "size": 49484
     },
     "apk/minimal_4k_unaligned.apk": {
       "sha256": "f4861d36fc610004b6c9c72ee4fa3601c66fb2a3a0b393b7a2b57d58e31df33b",
@@ -21,7 +21,7 @@
       "size": 136
     },
     "axml/expected_axml.json": {
-      "sha256": "9c1c55fc0c9ae9d83d993ff5d8ef844d8b85a48bc4c839e12e0558118d967c0c",
+      "sha256": "363745cd4e4a448f1710b2fe9aba929179acc3a483c77d03eca08ee2a7368df7",
       "size": 2400
     },
     "axml/legacy_apache_nonresize.bin": {
@@ -29,8 +29,8 @@
       "size": 2068
     },
     "axml/legacy_apache_nonresize_patched.bin": {
-      "sha256": "ff21b26c768db8fe58ec23e5366228ea1cb893e0a7707b4193bedc5c69e780f2",
-      "size": 2920
+      "sha256": "89d453ada234d6cdfc526314253d2fd73e86ecd54357eb005e70e1c1692555ae",
+      "size": 3056
     },
     "axml/legacy_target22_basic.bin": {
       "sha256": "6aba3fefd070cd731dde30433a6479774a5b527f511f7f1ee40d3e143eed8b2b",
@@ -53,7 +53,7 @@
       "size": 146
     },
     "dex/expected_dex.json": {
-      "sha256": "d53f612694e827b6a5f1848dd10c0d99b760aac4995bf4e5a0dbb1c241e80a1f",
+      "sha256": "dfda81151541732a622654421eddcf5ec50191ff37f7737ab880148f704de09b",
       "size": 658
     },
     "elf/arm32_exempt.so": {

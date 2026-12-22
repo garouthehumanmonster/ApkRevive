@@ -8,7 +8,7 @@
   },
   "minimal_4k_revived_aligned": {
     "aligned": true,
-    "byte_size": 45388,
+    "byte_size": 49484,
     "cd_aligned_4k": true,
     "cd_offset_mod_4096": 0,
     "compress_types": {
@@ -26,7 +26,7 @@
     "has_invalid_elf_layout": false,
     "has_shim": true,
     "min_align_64bit": 4096,
-    "sha256": "de5674015723eafb0f9d3c7ef39c3ad46bcb7b3a54fc1ecd1d2a61b8fce4fb66",
+    "sha256": "95322a8dc7aaa5ce5775d36d31142be431bc6e4f7bd39670e81a3fe8fb4d953c",
     "stored_entries": {
       "AndroidManifest.xml": {
         "aligned": true,

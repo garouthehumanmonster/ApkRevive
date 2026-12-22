@@ -15,7 +15,7 @@ from typing import Optional
 
 from apkrevive.core.toolchain import find_jdk_tool, find_sdk_tool
 
-CANONICAL_SHIM_SHA256 = "29502fbaebc7c96457792a13cbfb2bcb6bde667195235638aaf83da74b54a265"
+CANONICAL_SHIM_SHA256 = "ff6255dde5a93bbd182583beaef910611b3f3a3238842c6f6623e5e0cbe06794"
 SHIM_DIR = Path(__file__).resolve().parent
 SHIM_JAVA_PATH = SHIM_DIR / "ApkReviveInitProvider.java"
 SHIM_DEX_PATH = SHIM_DIR / "shim.dex"

@@ -15,7 +15,7 @@
     "uses_apache_http_decl": false
   },
   "legacy_apache_nonresize_patched": {
-    "byte_size": 2920,
+    "byte_size": 3056,
     "has_60hz_meta": true,
     "has_code": true,
     "has_shim_provider": true,
@@ -29,7 +29,7 @@
     "page_size_compat": 32,
     "resizeable_activity": true,
     "resource_ids_ascending": true,
-    "sha256": "ff21b26c768db8fe58ec23e5366228ea1cb893e0a7707b4193bedc5c69e780f2",
+    "sha256": "89d453ada234d6cdfc526314253d2fd73e86ecd54357eb005e70e1c1692555ae",
     "target_sdk": 28,
     "transforms": [
       "SET_HAS_CODE_TRUE",

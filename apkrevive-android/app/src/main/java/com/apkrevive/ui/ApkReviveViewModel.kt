@@ -389,6 +389,60 @@ class ApkReviveViewModel(
         }
     }
 
+    fun importKeystore(context: Context, sourceUri: Uri, password: String, alias: String?) {
+        viewModelScope.launch(ioDispatcher) {
+            val ksDir = File(context.filesDir, "keystore").apply { mkdirs() }
+            val tempKs = File(ksDir, "import_${System.nanoTime()}.p12")
+            try {
+                context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                    tempKs.outputStream().use { out -> input.copyTo(out) }
+                } ?: throw IllegalStateException("Could not open keystore input stream.")
+
+                val validated = KeystoreManager.validatePkcs12(tempKs, password, alias?.takeIf { it.isNotBlank() })
+                val targetKs = File(ksDir, "apkrevive.p12")
+                val targetPwd = File(ksDir, "apkrevive.pwd")
+                tempKs.copyTo(targetKs, overwrite = true)
+                targetPwd.writeText(password, Charsets.UTF_8)
+                targetKs.setReadable(false, false); targetKs.setReadable(true, true)
+                targetPwd.setReadable(false, false); targetPwd.setReadable(true, true)
+
+                val fp = KeystoreManager.certSha256(
+                    validated.copy(keystoreFile = targetKs)
+                )
+                _uiState.update {
+                    it.copy(installStatusMessage = "Imported keystore '${validated.keyAlias}' (${fp.take(12)}...).")
+                }
+            } catch (t: Throwable) {
+                _uiState.update {
+                    it.copy(installStatusMessage = "Keystore import failed: ${t.message ?: t.javaClass.simpleName}")
+                }
+            } finally {
+                tempKs.delete()
+            }
+        }
+    }
+
+    fun exportKeystore(context: Context, destinationUri: Uri) {
+        viewModelScope.launch(ioDispatcher) {
+            val ksDir = File(context.filesDir, "keystore")
+            val ksFile = File(ksDir, "apkrevive.p12")
+            val pwdFile = File(ksDir, "apkrevive.pwd")
+            try {
+                if (!ksFile.isFile || !pwdFile.isFile) {
+                    KeystoreManager.ensurePkcs12Keystore(ksFile, pwdFile)
+                }
+                context.contentResolver.openOutputStream(destinationUri)?.use { out ->
+                    ksFile.inputStream().use { input -> input.copyTo(out) }
+                } ?: throw IllegalStateException("Could not open keystore export destination.")
+                _uiState.update { it.copy(installStatusMessage = "Exported apkrevive.p12 keystore.") }
+            } catch (t: Throwable) {
+                _uiState.update {
+                    it.copy(installStatusMessage = "Keystore export failed: ${t.message ?: t.javaClass.simpleName}")
+                }
+            }
+        }
+    }
+
     fun installApk(context: Context) {
         val currentState = _uiState.value
         val uri = currentState.selectedApkUri

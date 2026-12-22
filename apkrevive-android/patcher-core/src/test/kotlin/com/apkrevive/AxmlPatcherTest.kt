@@ -147,7 +147,8 @@ class AxmlPatcherTest {
         summary: AxmlManifestSummary,
         expected: JSONObject,
         expectedCleartext: Boolean?,
-        expectedLegacyStorage: Boolean
+        expectedLegacyStorage: Boolean,
+        expectedCutout: Boolean = false
     ) {
         assertEquals("[$vectorKey] packageName", expected.getString("package_name"), summary.packageName)
         assertEquals("[$vectorKey] minSdk", expected.getInt("min_sdk"), summary.minSdk)
@@ -166,7 +167,7 @@ class AxmlPatcherTest {
             !expected.isNull("page_size_compat") && expected.getInt("page_size_compat") == 32
         assertEquals("[$vectorKey] hasPageSizeCompat", expectedPageSizeCompat, summary.hasPageSizeCompat)
         assertEquals("[$vectorKey] has60HzMetaFlag", expected.getBoolean("has_60hz_meta"), summary.has60HzMetaFlag)
-        assertFalse("[$vectorKey] hasCutoutMetaFlag", summary.hasCutoutMetaFlag)
+        assertEquals("[$vectorKey] hasCutoutMetaFlag", expectedCutout, summary.hasCutoutMetaFlag)
         assertEquals("[$vectorKey] usesCleartextTraffic", expectedCleartext, summary.usesCleartextTraffic)
         assertEquals(
             "[$vectorKey] hasRequestLegacyExternalStorage",
@@ -341,7 +342,8 @@ class AxmlPatcherTest {
             summary = AxmlPatcher.inspect(readAxmlVector("legacy_apache_nonresize_patched.bin")),
             expected = expected.getJSONObject("legacy_apache_nonresize_patched"),
             expectedCleartext = true,
-            expectedLegacyStorage = true
+            expectedLegacyStorage = true,
+            expectedCutout = true
         )
         assertSummaryMatchesExpected(
             vectorKey = "legacy_target22_basic",

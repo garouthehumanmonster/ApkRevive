@@ -765,6 +765,14 @@ class AxmlSurgeon:
                 meta_60hz.set_attr("value", True)
                 app_node.children.append(meta_60hz)
 
+        if enable_cutout:
+            meta_cutout = app_node.find_child("meta-data", "name", "apkrevive.enable_cutout")
+            if not meta_cutout:
+                meta_cutout = AxmlNode(tag="meta-data")
+                meta_cutout.set_attr("name", "apkrevive.enable_cutout")
+                meta_cutout.set_attr("value", True)
+                app_node.children.append(meta_cutout)
+
         if "SET_HAS_CODE_TRUE" in transforms or options.get("force_has_code") or inject_shim:
             app_node.set_attr("hasCode", True)
             pkg_attr = root.get_attr("package")
